@@ -2466,7 +2466,7 @@ function download(content,mime,suffix,extension){
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
   a.href=url;a.download="Carbon_320Ma_"+suffix+"."+extension;
-  document.body.appendChild(a);a.click();a.remove();
+  // document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 $("saveBtn").onclick=()=>download(originalHTML,"text/html;charset=utf-8","laboratory","html");
