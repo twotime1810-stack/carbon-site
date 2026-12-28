@@ -1,0 +1,3447 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CARBON 8 · Полевая лаборатория — 320 млн лет назад</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080e12;--panel:#0e171d;--panel2:#111e25;
+  --edge:#23353d;--fg:#deebe9;--muted:#8299a2;
+  --mint:#6ce6c6;--amber:#edbe73;--blue:#73ccf6;
+  --violet:#b89bfb;--red:#ff8567;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button,select,input[type=number]{
+  background:#14232b;color:var(--fg);border:1px solid #2b404a;
+  border-radius:7px;padding:8px 11px;outline:none;transition:.15s
+}
+button{cursor:pointer;white-space:nowrap}
+button:hover,select:hover{border-color:#5b827e;background:#1a3037}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button.active,.primary{background:#1c403c;color:#95ffe0;border-color:#38766b}
+button.danger{color:#ffac87}
+button:disabled{opacity:.35;cursor:default}
+select{cursor:pointer;max-width:100%}
+input[type=range]{width:100%;margin:0;accent-color:var(--mint);height:15px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--mint);vertical-align:middle}
+a{color:var(--mint)}
+h1,h2,h3,p{margin:0}
+h2{font-size:13px;font-weight:600;letter-spacing:.3px}
+small,.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mint{color:var(--mint)}
+.amber{color:var(--amber)}
+.violet{color:var(--violet)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.app{max-width:1920px;margin:auto;padding:0 22px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 0 17px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand svg{width:44px;height:44px}
+.brand h1{font-size:22px;font-weight:650;letter-spacing:4px;line-height:1.15}
+.brand small{font-size:11px;letter-spacing:.7px}
+.header-actions,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:7px;color:var(--mint);font:10px var(--mono);letter-spacing:1px}
+.live::before{content:"";background:currentColor;width:7px;height:7px;border-radius:50%;box-shadow:0 0 12px currentColor}
+.live.paused{color:var(--amber)}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;min-width:0;overflow:hidden}
+.head{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+.head small{font-size:10px;font-family:var(--mono);letter-spacing:.4px}
+.pad{padding:14px 15px}
+.toolbar{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar .divider{width:1px;height:24px;background:var(--edge);margin:0 4px}
+.toolbar input[type=number]{width:93px;font-family:var(--mono)}
+#clock{font-size:12px;color:#b9d6d8}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0}
+.metric{position:relative;padding:13px 14px;min-height:98px;cursor:pointer;isolation:isolate}
+.metric:hover{border-color:#44636c}
+.metric .label{font-size:11px;color:#92aab2;letter-spacing:.4px}
+.metric .val{font:600 clamp(19px,1.75vw,29px) var(--mono);line-height:1.5;white-space:nowrap}
+.metric .sub{font:10px var(--mono);color:#8ca1a8;white-space:normal}
+.metric canvas{position:absolute;bottom:0;left:0;width:100%;height:31%;opacity:.20;z-index:-1}
+.main{display:grid;grid-template-columns:minmax(0,1fr) clamp(308px,24vw,365px);gap:13px;align-items:start}
+.col{display:flex;flex-direction:column;gap:13px;min-width:0}
+.scenehead{background:#101b21}
+.scenehead button,.smallbtn{font-size:11px;padding:5px 9px}
+#stage{position:relative;background:#071314;overflow:hidden}
+#world{width:100%;height:auto;display:block;aspect-ratio:1200/736;cursor:crosshair;touch-action:pan-y}
+#tooltip{pointer-events:none;position:absolute;display:none;z-index:4;background:#071116ef;border:1px solid #597782;padding:7px 10px;font:11px var(--mono);border-radius:5px;color:#e4fffa;max-width:220px}
+.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;background:#0c161c;border-top:1px solid var(--edge);font-size:11px}
+.legend label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+.actions{padding:10px 13px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;border-top:1px solid var(--edge)}
+.actions button{font-size:11px}
+.actions small{margin-left:auto}
+.inspector{border-color:#31564f}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:12px 14px 0}
+.tabs button{padding:6px 3px;font-size:11px}
+#selectionName{font-size:16px;font-weight:600}
+#selectionSub{font-size:11px;margin-top:3px}
+.data-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #1b2b32;font-size:11.5px}
+.data-row:last-child{border-bottom:0}
+.data-row span:first-child{color:#91a9b1}
+.data-row b{font:12px var(--mono);text-align:right;overflow-wrap:anywhere}
+#scope{display:block;width:100%;height:75px;background:#091219;border-radius:6px;margin:10px 0 5px}
+#scopeLabel{font-size:10px;color:var(--muted)}
+#probeData{margin-top:8px}
+.badge{font:10px var(--mono);padding:4px 6px;border-radius:4px;background:#15302c;color:var(--mint)}
+.knob{margin-bottom:12px}
+.knob:last-child{margin-bottom:0}
+.knob .top{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:3px;font-size:12px}
+.knob output{font:12px var(--mono);color:var(--mint);white-space:nowrap}
+.knob .ends{display:flex;justify-content:space-between;color:#67828d;font:9px var(--mono)}
+details{border-top:1px solid var(--edge);margin-top:14px;padding-top:10px}
+summary{cursor:pointer;color:#a7c5ca;font-size:12px}
+details>div{margin-top:12px}
+.checkline{display:flex;align-items:flex-start;gap:6px;margin:9px 0;font-size:11px;color:#a8c0c7}
+.checkline input{margin-top:3px}
+.pair{display:grid;grid-template-columns:1.1fr 1fr;gap:13px;min-width:0}
+#chart{width:100%;height:170px;display:block}
+#chartInfo{font:11px var(--mono);margin-top:7px;color:#a7c5ca}
+#scopeWrap{margin-top:5px}
+#chartField{font-size:11px;padding:5px 7px}
+#classBar{height:11px;display:flex;overflow:hidden;border-radius:4px;background:#20313a;margin:10px 0}
+#classBar i{transition:width .3s}
+.evo-class{display:flex;justify-content:space-between;gap:7px;align-items:center;font-size:11px;padding:3px 0}
+.evo-class b{font:11px var(--mono)}
+#trials{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:10px 0}
+#trials i{height:8px;background:#20313a;border-radius:2px}
+#mode{width:100%;font-size:12px}
+#evoStatus{font-size:12px;color:var(--violet);min-height:20px}
+#log{height:259px;overflow:auto;scrollbar-color:#304951 #0c161b}
+.logline{display:grid;grid-template-columns:74px 76px minmax(0,1fr);align-items:baseline;gap:9px;padding:8px 13px;border-bottom:1px solid #1b2a30;cursor:pointer;font-size:12px}
+.logline:hover{background:#172931}
+.logline .time{font:10px var(--mono);color:#738e99}
+.logline .type{font:10px var(--mono);letter-spacing:.25px}
+.logline .text{color:#c5d7da}
+.budget{font-size:11px;color:#94aab0}
+.budget p{margin-top:11px}
+.hint{font-size:11px;color:#8ca5ae;line-height:1.6}
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#63808c;font-size:11px;padding:17px 1px}
+dialog{width:min(850px,94vw);max-height:88vh;border:1px solid #37525b;background:#0e191f;color:var(--fg);border-radius:13px;padding:0}
+dialog::backdrop{background:#020609d9;backdrop-filter:blur(5px)}
+dialog .head{position:sticky;top:0;background:#101e25;z-index:10}
+.guide{padding:20px 25px 26px;font-size:13px;color:#b9ccd0}
+.guide h3{margin:20px 0 7px;color:#e1f2f1;font-size:15px}
+.guide p{margin:8px 0}
+.guide code{display:block;padding:10px 13px;margin:10px 0;background:#081319;border:1px solid #20383e;border-radius:7px;color:#92e1cf;font:12px/1.7 var(--mono);white-space:pre-wrap}
+.guide li{margin-bottom:7px}
+.guide .warning{padding:12px;background:#2b251b;border-left:3px solid var(--amber);color:#e1c493}
+/* CARBON · полевой пульт */
+body.cf7simple .main .controls,body.cf7simple .main .balance,body.cf7simple .main .pair,body.cf7simple .metrics{display:none!important}
+body.cf7simple .toolbar{margin-bottom:12px}
+#cf7menu,#cf7rail{padding:10px 13px;border-block:1px solid var(--edge);background:#0d191f}
+#cf7menu button,#cf7menu select,#cf7rail button,#cf7side button{min-height:36px;font-size:12px;touch-action:manipulation}
+#cf7menu .row+.row{margin-top:8px}
+#cf7menu input[type=range]{width:86px;vertical-align:middle}
+#cf7menu input[type=file]{font-size:11px;width:100%}
+#cf7menu details{margin-top:8px;padding-top:6px}
+#cf7menu .cf7strike{background:#412f20;color:#ffcf86;border-color:#956035}
+#cf7side{order:2;border-color:#345951;min-width:0}
+#cf7side .pad{display:grid;gap:9px}
+#cf7why{color:#c5d9dc;font-size:13px;line-height:1.55}
+#cf7what{font-weight:600;font-size:16px;color:#98f6d9;line-height:1.24}
+#cf7next{color:#e2c690;font-size:12px}
+#cf7facts{font:11px/1.65 var(--mono);color:#a6c8cd}
+#cf7temp{width:100%;height:auto;display:block;background:#08141b;border-radius:7px}
+#cf7list{display:flex;gap:7px;overflow:auto;scrollbar-width:thin;padding:5px 1px}
+#cf7list button{display:grid;grid-template-rows:48px auto auto;text-align:left;min-width:126px;flex:1;padding:6px 9px;white-space:normal}
+#cf7list button canvas{width:78px;height:48px;justify-self:center}
+#cf7list small{font-size:10px;line-height:1.25}
+#cf7cap{color:#bed8df;font-size:11px;line-height:1.4;max-width:68ch}
+#cf7menu [hidden],#cf7side [hidden],#cf7rail[hidden]{display:none!important}
+@media(max-width:650px){#cf7menu,#cf7rail{padding:9px}#cf7menu button,#cf7menu select{min-height:42px}#cf7menu .row{gap:6px}#cf7list button{min-width:114px}#cf7menu .row button{flex-grow:1}}
+@media(max-width:1250px){
+  .app{padding:0 13px 20px}
+  .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .metric{min-height:85px}
+  .pair{grid-template-columns:1fr}
+}
+@media(max-width:940px){
+  .main{grid-template-columns:1fr}
+  .col{display:contents}
+  .scene{order:1}.inspector{order:2}.controls{order:3}
+  .pair{order:4;grid-template-columns:1fr 1fr}
+  .journal{order:5}.balance{order:6}
+  #knobs,#extended{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+}
+@media(max-width:600px){
+  .app{padding:0 8px 18px}
+  header{align-items:flex-start;flex-direction:column;gap:12px}
+  .brand h1{font-size:20px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .metric{padding:10px}
+  .pair{grid-template-columns:1fr}
+  #knobs,#extended{grid-template-columns:1fr}
+  .toolbar{padding:9px}
+  .toolbar .divider{display:none}
+  .head{padding:10px 11px}
+  .logline{grid-template-columns:56px 62px minmax(0,1fr);gap:5px;font-size:11px}
+  button,select{font-size:12px}
+  .legend{gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 50 50" fill="none" aria-hidden="true">
+      <circle cx="25" cy="25" r="22" stroke="#366a63"></circle>
+      <g stroke="#6ce6c6" stroke-width="1.4" stroke-linecap="round">
+        <path d="M25 8V40M25 18L15 12M25 18L34 11M25 26L12 19M25 26L38 19M25 31L16 35L12 41M25 31L34 36L37 40M16 35L9 33M34 36L40 31"></path>
+        <circle cx="25" cy="26" r="3" fill="#14332e"></circle>
+        <circle cx="15" cy="12" r="2"></circle><circle cx="34" cy="11" r="2"></circle>
+      </g>
+    </svg>
+    <div>
+      <h1>CARBON</h1>
+      <small>БИОФИЗИЧЕСКАЯ ЛАБОРАТОРИЯ · 320 Ma</small>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="live" id="live">РАСЧЁТ АКТИВЕН</span>
+    <button id="guideBtn">Модель и формулы</button>
+    <button id="saveBtn" class="primary">↓ Сохранить HTML</button>
+  </div>
+</header>
+
+<section class="card toolbar">
+  <div class="row">
+    <button class="primary" id="pause">Ⅱ Пауза</button>
+    <button id="step" title="Продвинуть модель на 0,25 условной секунды">Шаг +0,25</button>
+    <select id="speed" aria-label="Скорость расчёта">
+      <option value=".25">× 0,25</option>
+      <option value="1" selected="">× 1</option>
+      <option value="4">× 4</option>
+      <option value="10">× 10</option>
+    </select>
+    <span class="divider"></span>
+    <span class="mono" id="clock"></span>
+  </div>
+  <div class="row">
+    <select id="preset" aria-label="Сценарий">
+      <option value="normal">Пойменный лес</option>
+      <option value="bog">Затопление · O₂ 33,4%</option>
+      <option value="dry">Сухая гроза · O₂ 33,4%</option>
+      <option value="bio">Эволюционный поиск</option>
+      <option value="cold">Ледниковая фаза</option>
+      <option value="hot">Мощный вулканизм</option>
+    </select>
+    <small>Зерно</small>
+    <input type="number" id="seed" min="1" max="2147483646" value="320017" aria-label="Зерно генератора">
+    <button id="reset">↻ Повтор</button>
+  </div>
+</section>
+
+<section class="metrics" id="metrics"></section>
+
+<main class="main">
+  <div class="col">
+    <section class="card scene">
+      <div class="head scenehead">
+        <div>
+          <h2>Вертикальный разрез экосистемы</h2>
+          <small>ЭКВАТОРИАЛЬНАЯ НИЗМЕННОСТЬ · 12 УЧАСТКОВ</small>
+        </div>
+        <div class="row">
+          <button id="inspectMode" class="active">⌖ Инспектор</button>
+          <button id="minus">−</button>
+          <span class="mono muted" id="zoomLabel">1,0×</span>
+          <button id="plus">+</button>
+          <button id="home">Общий вид</button>
+        </div>
+      </div>
+      <div id="stage">
+        <canvas width="1800" height="1104" id="world" aria-label="Интерактивный разрез леса, торфа и мицелия"></canvas>
+        <div id="tooltip"></div>
+      </div>
+      <div class="legend">
+        <label class="amber"><input type="checkbox" id="ch0" checked="">● C · углерод</label>
+        <label class="blue"><input type="checkbox" id="ch1" checked="">● N · азот</label>
+        <label class="violet"><input type="checkbox" id="ch2" checked="">● P · фосфор</label>
+        <label class="mint"><input type="checkbox" id="chS" checked="">∿ Сигналы</label>
+        <span class="muted">◇ Анастомоз</span>
+        <span class="muted" id="netCount"></span>
+      </div>
+      <div class="actions">
+        <button id="bolt" class="danger">ϟ Разряд</button>
+        <button id="wood">＋ Повалить ствол</button>
+        <button id="stress" class="danger">Локальный стресс</button>
+        <button id="stimulus">∿ Стимул</button>
+        <button id="pulseCO">Вулкан +600 Гт C</button>
+        <small>Воздействие на выбранный участок</small>
+      </div>
+    </section>
+
+    <div class="pair">
+      <section class="card evolution">
+        <div class="head">
+          <h2>Эволюционный перебор</h2>
+          <span class="badge" id="trialCount">0 вариантов</span>
+        </div>
+        <div class="pad">
+          <select id="mode" aria-label="Режим эволюции">
+            <option value="search">Стохастический отбор</option>
+            <option value="none">Без новых пероксидаз</option>
+            <option value="fixed">Активные пероксидазы с начала</option>
+          </select>
+          <div id="classBar"></div>
+          <div id="classes"></div>
+          <div id="trials"></div>
+          <div id="evoStatus"></div>
+          <div id="evoData"></div>
+          <p class="hint" style="margin-top:9px">Клетки показывают последние испытания функциональных вариантов. Яркие — закрепившиеся, тёмные — отклонённые. Это модель отбора, а не реконструкция последовательности белка.</p>
+        </div>
+      </section>
+      <section class="card">
+        <div class="head">
+          <h2>Динамика системы</h2>
+          <select id="chartField" aria-label="Показатель графика"></select>
+        </div>
+        <div class="pad">
+          <canvas id="chart" width="700" height="310"></canvas>
+          <div id="chartInfo"></div>
+          <div class="row" style="margin-top:13px">
+            <button class="smallbtn" id="baseline">Запомнить прогон</button>
+            <button class="smallbtn" id="clearBase">Убрать эталон</button>
+            <button class="smallbtn" id="export">↓ CSV</button>
+          </div>
+          <p class="hint" style="margin-top:10px" id="baseInfo">Для сравнения запомни прогон, затем измени сценарий и повтори расчёт.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="card journal">
+      <div class="head">
+        <div>
+          <h2>Научная консоль</h2>
+          <small>ЖУРНАЛ СОБЫТИЙ · НАЖМИ НА ЗАПИСЬ ДЛЯ ОСМОТРА</small>
+        </div>
+        <div class="row">
+          <select id="filter" aria-label="Фильтр журнала">
+            <option value="all">Все события</option>
+            <option value="air">Атмосфера</option>
+            <option value="fire">Пожары</option>
+            <option value="evo">Эволюция</option>
+            <option value="net">Мицелий</option>
+            <option value="peat">Захоронение</option>
+            <option value="life">Экология</option>
+            <option value="sys">Система</option>
+          </select>
+          <button class="smallbtn" id="exportLog">↓ Журнал</button>
+        </div>
+      </div>
+      <div id="log"></div>
+    </section>
+  </div>
+
+  <aside class="col">
+    <section class="card inspector">
+      <div class="head">
+        <h2>Инспектор объекта</h2>
+        <div class="row">
+          <button class="smallbtn" id="prev">‹</button>
+          <button class="smallbtn" id="next">›</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button data-kind="air">Воздух</button>
+        <button data-kind="wood">Ствол</button>
+        <button data-kind="peat">Торф</button>
+        <button data-kind="node" class="active">Гифа</button>
+      </div>
+      <div class="pad">
+        <div id="selectionName"></div>
+        <div class="muted" id="selectionSub"></div>
+        <div id="scopeWrap">
+          <canvas id="scope" width="560" height="150"></canvas>
+          <div id="scopeLabel"></div>
+        </div>
+        <div id="probeData"></div>
+        <div id="probeNote" class="hint" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section class="card controls">
+      <div class="head">
+        <h2>Условия эксперимента</h2>
+        <span class="badge">В реальном времени</span>
+      </div>
+      <div class="pad">
+        <div id="knobs"></div>
+        <details>
+          <summary>Геохимия и скрытые факторы</summary>
+          <div id="extended"></div>
+          <label class="checkline"><input id="orbit" type="checkbox" checked=""> Орбитальные циклы и ледово-альбедная связь</label>
+          <label class="checkline"><input id="paper" type="checkbox"> Порог для модельного целлюлозного топлива вместо консервативной оценки подстилки</label>
+          <p class="hint">Изменение O₂ и CO₂ — внешнее экспериментальное воздействие. При повторе используются заданные значения.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="card balance">
+      <div class="head">
+        <h2>Контроль балансов</h2>
+        <span class="badge" id="auditState">Проверка</span>
+      </div>
+      <div class="pad budget">
+        <div id="audit"></div>
+        <p>Расчёт нейтрален к частоте кадров. У атмосферы, леса, роста гиф и электрических волн разные часы. Численные остатки показывают сохранение вещества внутри заданных границ модели.</p>
+      </div>
+    </section>
+  </aside>
+</main>
+<footer>
+  <span>CARBON · Сценарная многомасштабная модель, не точная реконструкция палеоклимата</span>
+  <span>Автономный расчёт · Canvas 2D · Без сетевых запросов</span>
+</footer>
+</div>
+
+<dialog id="guide">
+  <div class="head">
+    <h2>Научная основа и границы модели</h2>
+    <button id="closeGuide">Закрыть ×</button>
+  </div>
+  <div class="guide">
+    <p class="warning">Симуляция объединяет физические законы, эмпирические зависимости и явно заданные гипотезы. Численная точность не означает точности реконструкции мира 320 млн лет назад. В этот момент позднепалеозойское оледенение уже существовало.</p>
+    <h3>01 · Масштабы времени</h3>
+    <p>Внутренний шаг — 0,025 секунды модельного индекса. Каждая секунда индекса представляет 250 лет геохимии, 0,25 года динамики леса, 450 секунд роста и транспорта в гифах и 1 секунду электрической активности. Гроза и огонь представлены ускоренным эпизодом. Это связанные окна наблюдения, а не одновременные процессы с едиными физическими часами.</p>
+    <h3>02 · Газовая смесь и климат</h3>
+    <code>M = Σ xᵢMᵢ
+ρ = [(p − e)M + e Mводы] / RT
+e = RH · 610,8 exp[17,27T / (237,3 + T)]
+ΔF = 5,35 ln(CO₂ / 400) Вт/м²
+α = 0,30 + 0,016(I − 0,5)
+Tₑ = 14 + [ΔF − 1320(α − 0,30)/4] / 1,55</code>
+    <p>Использованы приближение идеального газа, барометрическое распределение и классическая логарифмическая аппроксимация радиационного воздействия CO₂. Температура воздуха в уравнении плотности переведена в кельвины. Равновесие глобального климата и доли льда восстанавливается с характерными временами 140 и 4800 лет. Начальная температура и климатические коэффициенты являются параметрами сценария.</p>
+    <p>В орбитальном члене использованы условные периоды 20,5, 35, 100 и 405 тысяч лет. Точная инсоляция конкретного участка Карбона не реконструируется.</p>
+    <h3>03 · Углерод и кислород</h3>
+    <code>ΔCобм = Fвулкан + Fокисл − Fсиликат − Fзахор − ΔCбиота
+ΔO₂ ≈ Fзахор + ΔCбиота − Fокисл
+Fсиликат = 0,061(C/400)^0,32 exp[0,067(T − 14)]</code>
+    <p>Углерод движется между обменным резервуаром атмосферы и океана, карбонатно-мантийным резервуаром, живой и мёртвой биомассой и глубоко захороненным углеродом. Буфер океана представлен постоянным множителем 8; это параметризация, не полноценная карбонатная химия. Региональный эквивалент площади — 0,36 млн км². Захоронение интегрируется на геологической шкале. Стехиометрия O₂ приближена одним молем кислорода на моль сохранённого органического C.</p>
+    <h3>04 · Воспламенение и распространение</h3>
+    <code>Mₑ = 8O₂ − 128
+Mₑ,подстилка = min[42; Mₑ · 12/39,6]
+Qмин = [1,5(300 − T) + M/100 · (4,18(100 − T) + 2257)] / 1000
+Pочага = exp(−Qмин / 2,1) при допустимых O₂, M и наличии топлива</code>
+    <p>M — масса воды в процентах сухой массы. Это не относительная влажность воздуха. Сорбционная влажность рассчитана по аппроксимации Хейлвуда–Хорробина; дополнительно учитывается свободная вода.</p>
+    <p>Первая зависимость — экспериментальная аппроксимация Watson и Lovelock. В консервативном режиме используется собственная нормировка для влажной подстилки, с верхним ограничением 42% по мотивам опытов с хвойной подстилкой при высоком O₂. Нормировка 12/39,6 и распределение энергии разряда — сценарные коэффициенты, не универсальные законы древесины. При O₂ ниже 17% пламенное распространение отключено.</p>
+    <p>33,4% — контрольная отметка для журнала, а не фундаментальная температура или концентрация самовоспламенения. Без молнии или нагрева соседним очагом пожар не возникает.</p>
+    <h3>05 · Лигнин, перидерма и ферменты</h3>
+    <code>dL/dt = I − k(T, O₂, вода, ферменты)L − B
+A = H* · [0,16 fпрото + 0,35 fMnP Mn* + 0,65 fLiP]
+dLглуб/dt = Bлигнин</code>
+    <p>Раздельно учитываются лабильные органические вещества, кора, гваяцильная и сирингильная фракции, гумус, древесный уголь и уже захороненный углерод. Глубоко захороненный уголь не становится доступным грибам после появления пероксидаз.</p>
+    <p>Лигнин не был абсолютно неуязвимым. В модели сохранён фоновый распад. MnP-подобная активность представлена через доступность марганца и окислительных посредников, LiP-подобная — через расширенную доступность нефенольных фрагментов. H* — безразмерная оценка доступности окислителя, не измеренная концентрация H₂O₂.</p>
+    <p>Эволюция представлена случайным появлением четырёх функциональных фенотипов и отбором в зависимости от субстрата. Каждое испытание расходует до 25 мг C/м² локальной грибной биомассы. Это цена целой условной линии, а не физическая энергия одной молекулярной мутации. Времена возникновения и коэффициенты отбора не являются палеонтологическими датировками.</p>
+    <h3>06 · Гидравлика мицелия</h3>
+    <code>πᵢ = RT Cосм,ᵢ
+Pравн,ᵢ = max(0, πᵢ + Ψпочвы,ᵢ)
+Gᵢⱼ = κπr⁴ / (8ηL)
+Qᵢⱼ = Gᵢⱼ(Pᵢ − Pⱼ)
+ΣGᵢⱼ(Pᵢ − Pⱼ) + GмемPᵢ = GмемPравн,ᵢ − Qрост
+v = 740 max(0, PМПа − 0,175) fпит fвлага fстресс
+Jₖ = Q Cₖ,донор + Dₖ A(Cₖ,ᵢ − Cₖ,ⱼ)/L</code>
+    <p>Давления рассчитываются методом сопряжённых градиентов на текущем графе. Рост связан с пластической деформацией стенки выше порогового давления по типу уравнения Локхарта. Использованы η = 0,02 Па·с и эффективный коэффициент сопротивления κ = 0,00025, представляющий внутриклеточные препятствия. Значения требуют экспериментальной калибровки.</p>
+    <p>Узлы содержат условный подвижный объём 2,4 пл. Размерность запасов — фмоль. Перенос по рёбрам консервативен; поглощение и потребление — отдельные члены. Точки показывают направление потока; их экранная скорость ограничена для видимости. При достижении вычислительного лимита старые ветви сворачиваются с перераспределением вещества.</p>
+    <h3>07 · Электрическая активность</h3>
+    <code>τᵢⱼ = Lᵢⱼ / vсигнала
+Aⱼ = 0,94 Aᵢ exp(−Lᵢⱼ/320)
+V(t) = −112 + A exp(−t/1,34) [6 + 33 max(0,sin(2πft))²]</code>
+    <p>Частота 0,5–5 Гц воспроизводит один из диапазонов, встречавшихся в исследованиях современных грибов. Затухание, скорость распространения 185 мкм/с и форма потенциала здесь гипотетические. Кальциевая волна и электрический потенциал не тождественны. Универсальный язык тревоги у грибов не доказан.</p>
+    <h3>08 · Палеоэкологические ограничения</h3>
+    <p>Гигантские стрекозоподобные насекомые используются как визуальный аналог позднекаменноугольных Meganeuridae. Их модельный размер зависит от кислорода только при смене особей. Существуют и другие биологические ограничения размеров. Цветковые растения отсутствуют. Древовидные плауны, споры, детритофаги, заболачивание и тектоническое погружение влияют на накопление органики. Сирингильная доля по умолчанию равна нулю и доступна как сравнительный сценарий.</p>
+    <h3>09 · Научные публикации</h3>
+    <ol>
+      <li><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41467-022-35081-z">Vitali et al., 2022 — High atmospheric oxygen and fire activity</a></li>
+      <li><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3012516/">Belcher et al., 2010 — Intrinsic flammability of ecosystems</a></li>
+      <li><a target="_blank" rel="noopener" href="https://onlinelibrary.wiley.com/doi/10.1002/9781118529539.ch14">Watson &amp; Lovelock — Oxygen, ignition and flame spread</a></li>
+      <li><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4780611/">Nelsen et al., 2016 — Fungal evolution and Paleozoic coal</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.nature.com/articles/ngeo2822">Montañez et al., 2016 — Late Palaeozoic carbon cycle</a></li>
+      <li><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11732749/">Rapid rise in atmospheric CO₂ and the end of the Late Palaeozoic Ice Age, 2025</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.nature.com/articles/nrmicro2591">Lew, 2011 — The biophysics of pressurized growth</a></li>
+      <li><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2981926/">Heaton et al., 2010 — Growth-induced mass flows</a></li>
+      <li><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11687498/">Fricker et al., 2017 — The Mycelium as a Network</a></li>
+      <li><a target="_blank" rel="noopener" href="https://academic.oup.com/pnasnexus/article/2/3/pgad012/7070627">Local calcium signal transmission in mycelial networks, 2023</a></li>
+      <li><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11995700/">Electrical signaling in fungi: past and present challenges, 2025</a></li>
+    </ol>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+document.addEventListener("DOMContentLoaded",()=>{
+const originalHTML="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+const $=id=>document.getElementById(id);
+const {sin,cos,exp,pow,sqrt,abs,min,max,floor,round,PI,log:ln}=Math;
+const TAU=2*PI,W=1200,H=736,N=12,CW=W/N,UM=4;
+const DT=1/40,GEO=250,YR=.25,MICRO=450,AREA=.36,BUF=8,R=8.314462618;
+const MV=2400,GM=.000032,MAXNODE=268,DIFF=[8,11,4];
+const colors=["#efbf70","#69cefa","#c19aff"];
+const ec=["#485e68","#8bc9a8","#65d2ed","#ba94f5"];
+const names=["Фоновый распад","Протоактивность","MnP-подобная","LiP-подобная"];
+const defaults={
+  o2:28,co2:420,rh:78,vol:.055,mu:1,storm:1.2,
+  wt:24,sub:1,bugs:1,syr:0,orb:true,paper:false,
+  mode:"search",seed:320017
+};
+const presets={
+  normal:{},
+  bog:{rh:97,wt:2,o2:33.4,storm:2.4,vol:.048,sub:1.55},
+  dry:{rh:35,wt:44,o2:33.4,storm:2.8,vol:.055},
+  bio:{o2:28,rh:80,wt:31,mu:7,bugs:1.3,storm:.4},
+  cold:{o2:26,co2:300,rh:88,wt:12,vol:.034,sub:1.4},
+  hot:{co2:1050,vol:.138,o2:23,rh:65,wt:40,storm:1.5}
+};
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const sat=x=>clamp(x,0,1);
+const sq=x=>x*x;
+const mix=(a,b,t)=>a+(b-a)*t;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const fmt=(x,p=1)=>Number.isFinite(x)?x.toFixed(p).replace(".",","):"—";
+const sign=(x,p=2)=>(x>0?"+":"")+fmt(x,p);
+const pad=(x,n=2)=>String(x).padStart(n,"0");
+const fract=x=>x-floor(x);
+const ground=x=>335+5.2*sin(x*.014+1.2)+3*sin(x*.032)+1.1*sin(x*.087);
+const cellAt=x=>clamp(floor(x/CW),0,N-1);
+const cx=i=>(i+.5)*CW;
+const zone=i=>"уч. "+pad(i+1);
+const wait=r=>-ln(max(1e-10,1-r()));
+function rng(seed){
+  let a=floor(abs(seed))%2147483646+1;
+  return ()=>{a=a*16807%2147483647;return (a-1)/2147483646};
+}
+let m,sel,paused=false,inspecting=true,baseline=null;
+let dirty=true,lastLog=-1,lastUI=0,art;
+let camera={z:1,x:0,y:0};
+const world=$("world"),g=world.getContext("2d");
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const logTypes={
+  air:["АТМОСФЕРА","#72c8ee"],fire:["ПОЖАР","#ff9070"],
+  evo:["ЭВОЛЮЦИЯ","#c6a1ff"],net:["МИЦЕЛИЙ","#72e4c3"],
+  peat:["ТОРФ","#e5bb79"],life:["ЭКОЛОГИЯ","#a5d188"],sys:["СИСТЕМА","#8aa5b6"]
+};
+function note(type,text,i=-1,node=null){
+  m.logs.unshift({serial:++m.seq,t:m.t,type,text,i,id:node?node.id:-1});
+  if(m.logs.length>450)m.logs.pop();
+}
+function other(e,n){return e.a===n?e.b:e.a}
+function closest(x,y,skip=null){
+  let d=Infinity,best=null;
+  for(const n of m.nodes){
+    const q=sq(n.x-x)+sq(n.y-y);
+    if(n!==skip&&q<d){d=q;best=n}
+  }
+  return best;
+}
+
+// ── 1. Атмосфера и геохимические резервуары ──────────────────────
+function molar(x,c,ar){
+  return .031998*x+.0440095*c+.039948*ar+.0280134*(1-x-c-ar);
+}
+function initGas(){
+  const x=m.p.o2/100,c=m.p.co2/1e6,ar=.00934;
+  const D=101325*5.10072e14*12.011/(9.80665*molar(x,c,ar)*1e15);
+  m.A=BUF*D*c;m.O=D*x;m.Ar=D*ar;m.N2=D*(1-x-c-ar);
+  m.rock=4200000;m.fossil=520000;m.T=14;m.ice=.5;
+  m.orb=0;m.alpha=.30;m.B=0;m.ox=0;m.sil=0;m.annual=0;
+  gas();
+}
+function gas(){
+  m.dry=m.N2+m.Ar+m.O+m.A/BUF;
+  m.oxy=100*m.O/m.dry;
+  m.co2=1e6*m.A/(BUF*m.dry);
+  m.md=molar(m.oxy/100,m.co2/1e6,m.Ar/m.dry);
+  m.press=9.80665*m.md*m.dry*1e15/(12.011*5.10072e14);
+  m.F=5.35*ln(m.co2/400);
+  m.tropic=26+.68*(m.T-14);
+}
+function imposeGas(k,v){
+  if(k==="o2"){
+    const delta=m.dry*v/100-m.O;
+    m.O+=delta;m.N2-=delta;
+  }else{
+    const delta=min(m.rock,BUF*m.dry*v/1e6-m.A);
+    m.A+=delta;m.rock-=delta;m.N2-=delta/BUF;
+  }
+  gas();
+}
+function airAt(x,y){
+  const c=m.cells[cellAt(x)];
+  const z=clamp((ground(x)-y)*.135,0,52);
+  const T=m.tropic-.0065*z+.38*sin(.012*x)+c.heat*exp(-z/7)-1.8*c.cloud;
+  const p=m.press*exp(-9.80665*m.md*z/(R*(T+273.15)));
+  const rh=clamp(c.rh+.035*z,3,100);
+  const e=min(.98*p,rh*.01*610.8*exp(17.27*T/(T+237.3)));
+  const rho=((p-e)*m.md+e*.01801528)/(R*(T+273.15));
+  const field=100+3700*c.cloud;
+  return {z,T,p,rh,e,rho,po:(p-e)*m.oxy/1e5,field,voltage:field*z};
+}
+function climate(h,deltaFast,deltaBur){
+  const dt=h*GEO,t=m.t*GEO;
+  m.orb=m.p.orb?
+    .43*sin(TAU*t/20500)+.24*sin(TAU*t/35000)+
+    .22*sin(TAU*t/100000)+.11*sin(TAU*t/405000):0;
+  let db=AREA*deltaBur*GEO/YR,df=AREA*deltaFast;
+  const vol=min(m.rock,m.p.vol*dt);
+  const ox=min(m.fossil,.014*pow(m.oxy/28,.55)*dt);
+  let w=.061*pow(m.co2/400,.32)*exp(.067*(m.T-14))*dt;
+  const scale=clamp((m.A+vol+ox-df-1)/(w+db+1e-12),0,1);
+  db*=scale;w*=scale;
+  m.rock+=w-vol;m.fossil+=db-ox;
+  m.A+=vol+ox-w-db-df;m.O+=db+df-ox;
+  m.B=db/dt;m.sil=w/dt;m.ox=ox/dt;
+  m.annual=(vol+ox-w-db-df)/dt;
+  gas();
+  const iq=1/(1+exp(((m.T-14)+1.6*m.orb)/1.85));
+  m.ice+=(iq-m.ice)*(1-exp(-dt/4800));
+  m.alpha=.30+.016*(m.ice-.5);
+  const eq=14+(m.F-330*(m.alpha-.30))/1.55;
+  m.T+=(eq-m.T)*(1-exp(-dt/140));
+  m.tropic=26+.68*(m.T-14);
+  if(scale<.9999&&!m.limited){
+    m.limited=true;note("sys","Обменный запас C исчерпывается: геологические стоки ограничены.");
+  }
+}
+
+// ── 2. Участки леса, сорбция влаги, пожары ───────────────────────
+function emc(t,rh){
+  const h=rh/100,w=349+1.29*t+.0135*t*t;
+  const k=.805+.000736*t-.00000273*t*t;
+  const a=6.27-.00938*t-.000303*t*t;
+  const b=1.91+.0407*t-.000293*t*t,q=k*h;
+  return 1800/w*(q/(1-q)+(a*q+2*a*b*q*q)/(1+a*q+a*b*q*q));
+}
+function limit(){
+  const x=clamp(m.oxy,0,35);
+  if(x<17)return 0;
+  return m.p.paper?max(0,8*x-128):min(42,max(0,8*x-128)*12/39.6);
+}
+function inverseLimit(c){
+  if((!m.p.paper&&c.water>=42)||c.water>=152)return Infinity;
+  return max(17,16+c.water/(8*(m.p.paper?1:12/39.6)));
+}
+function cost(c){
+  const T=clamp(m.tropic+c.heat,0,95);
+  return (1.5*(300-T)+c.water/100*(4.18*(100-T)+2257))/1000;
+}
+const fuel=c=>c.d+c.g+c.s+c.bark;
+const peat=c=>c.pg+c.ps+c.hum+c.charC;
+const lig=c=>c.g+c.s+c.pg+c.ps;
+const live=c=>c.tree+fuel(c)+peat(c)+c.fung;
+const available=c=>c.water<limit()&&fuel(c)>.12&&c.cool<=0&&!c.fire;
+const probability=c=>available(c)?exp(-cost(c)/2.1):0;
+function makeCell(i,r){
+  const s=m.p.syr*.01,u=1.1+r()*1.7,v=1.7+1.3*r();
+  return {
+    i,x:cx(i),relief:9.3*sin(i*1.68)+4*cos(i*2.71),
+    tree:8+r()*4.9,d:1.3+r()*1.45,g:u*(1-s),s:u*s,
+    bark:2.1+r()*1.9,hum:11+4*r(),pg:v*(1-s),ps:v*s,
+    charC:.24+r()*.3,fung:.12+r()*.04,
+    bur:0,bl:0,gas:0,npp:0,ash:0,heat:0,preheat:0,
+    charred:0,cool:0,fire:0,age:0,rain:0,cloud:0,
+    water:0,wet:.5,rh:m.p.rh,oxy:.3,respRate:0,ligRate:0,
+    uptake:.6,cover:.38,stress:0,flush:0,fall:-100,
+    Mn:.38+.55*r(),np:.4+.6*r(),pp:.35+.65*r(),
+    n:0,spores:.35+.5*r(),decayK:0
+  };
+}
+function localWeather(c,h){
+  let cloud=0,rain=0;
+  for(const a of m.fronts){
+    const d=(c.x-a.x)/a.w;
+    cloud=max(cloud,exp(-d*d)*a.mag);
+    rain=max(rain,exp(-3*sq(d+.38))*a.mag);
+  }
+  c.cloud=cloud;c.rain=rain;
+  c.rh=clamp(m.p.rh+3*sin(2.09*c.i+1)+6*m.orb+26*cloud-.6*(m.T-14)-.65*c.heat,5,100);
+  const wet=clamp(1-(m.p.wt+c.relief-7*m.orb)/71+.075*rain,.04,1);
+  c.wet=h?mix(c.wet,wet,1-exp(-h/3.5)):wet;
+  const water=emc(m.tropic,c.rh)+43*pow(c.wet,4)+rain*(26+.9*m.p.rh);
+  c.water=h?mix(c.water,water,1-exp(-h/(water>c.water?1.15:3.8))):water;
+  c.oxy=clamp((.045+.955*pow(1-c.wet,1.45))*m.oxy/24,.01,1);
+  c.heat*=exp(-h/2);
+  c.cool=max(0,c.cool-h);
+  c.flush*=exp(-h/5);
+  c.stress*=exp(-h/5);
+  c.charred*=exp(-h/36);
+}
+function addWood(c,q){
+  const aromatic=q*.18,s=aromatic*m.p.syr/100;
+  c.d+=q*.48;c.bark+=q*.34;c.g+=aromatic-s;c.s+=s;
+}
+function fell(i,manual=false){
+  const c=m.cells[i],q=min(manual?2:1.15,c.tree*.33);
+  if(q<=.015){note("life","Недостаточно стоящей биомассы.",i);return}
+  c.tree-=q;addWood(c,q);c.flush=1;c.fall=m.t;
+  const n=closest(c.x,520);
+  if(n){n.a[0]+=55;excite(n,"food",1)}
+  note("life",(manual?"Повален ствол":"Ветровал")+" · "+zone(i)+": "+fmt(q,2)+" кг C/м² перешло в опад.",i,n);
+}
+function burn(c,source){
+  if(!available(c))return false;
+  c.fire=1;c.age=0;c.preheat=0;c.heat=9;c.stress=1;
+  c.charred=.48;
+  const n=closest(c.x,515);
+  excite(n,"heat",1);
+  note("fire",source+" · "+zone(c.i)+". M = "+fmt(c.water)+"% < Mₑ = "+fmt(limit())+"%; O₂ "+fmt(m.oxy,2)+"%.",c.i,n);
+  return true;
+}
+function strike(x,manual=false){
+  const i=cellAt(x),c=m.cells[i];
+  const energy=manual?2.5:2.1*wait(m.rL);
+  m.bolt={x,t:m.t,seed:floor(m.rL()*1e6)+17};
+  m.strikes++;
+  if(energy>=cost(c)&&burn(c,manual?"Испытательный разряд":"Молния"))return;
+  const why=c.fire?"участок уже горит":
+    c.water>=limit()?(limit()>0?"топливо слишком влажное":"O₂ ниже 17%"):
+    c.cool>0||fuel(c)<=.12?"нет доступного топлива":"недостаточно энергии";
+  note("air","Разряд · "+zone(i)+": "+fmt(energy,2)+" МДж/кг. "+why+".",i);
+}
+function front(){
+  const r=m.rW;
+  m.fronts.push({x:-230,w:175+r()*135,v:61+35*r(),mag:.68+.32*r(),next:wait(r)*3.3});
+  note("air","С запада входит грозовой фронт. Началось изменение влажности топлива.");
+}
+function weather(h){
+  m.untilStorm-=m.p.storm*h/24;
+  if(m.untilStorm<=0){front();m.untilStorm+=wait(m.rW)}
+  for(let j=m.fronts.length-1;j>=0;j--){
+    const a=m.fronts[j];a.x+=a.v*h;
+    if(a.x>W+420)m.fronts.splice(j,1);
+  }
+  for(const c of m.cells)localWeather(c,h);
+  for(const a of m.fronts){
+    a.next-=h;
+    if(a.next<=0){
+      const x=a.x+(m.rW()-.32)*a.w*1.4;
+      if(x>2&&x<W-2)strike(x);
+      a.next=1.15+wait(m.rW)*3.3;
+    }
+  }
+}
+function fireStep(h){
+  for(const c of m.cells)c.preheat*=exp(-h/2.2);
+  for(const c of m.cells){
+    if(!c.fire)continue;
+    c.age+=h;
+    if(c.water>=limit()||fuel(c)<.115||c.age>6.5){
+      c.fire=0;c.cool=12;c.preheat=0;
+      note("fire","Фронт погас · "+zone(c.i)+(c.water>=limit()?" — влага или недостаток O₂.":" — выгоревшая полоса."),c.i);
+      continue;
+    }
+    c.fire=clamp((1-c.water/limit())*.7+.3,.1,1)*min(1,fuel(c)/1.25);
+    c.heat=26*c.fire;c.stress=1;c.charred=1;
+    const f=1-exp(-.65*c.fire*h);
+    const loss=fuel(c)*f,bio=c.tree*(1-exp(-.1*c.fire*h));
+    c.tree-=bio;
+    c.d*=1-f;c.bark*=1-f;c.g*=1-f;c.s*=1-f;
+    c.charC+=.09*(loss+bio);
+    c.gas+=.91*(loss+bio);c.ash+=.91*(loss+bio);
+    c.spores*=exp(-.36*c.fire*h);
+    for(const j of [c.i-1,c.i+1]){
+      if(j<0||j>=N)continue;
+      const u=m.cells[j];
+      if(!u.fire&&u.cool<=0){
+        u.preheat+=(j>c.i?.115:.062)*37*.91*(loss+bio)/max(fuel(u),.18);
+      }
+    }
+  }
+  for(const c of m.cells)if(c.preheat>=cost(c))burn(c,"Нагрев от соседнего очага");
+}
+
+// ── 3. Эволюция, химические фракции и торф ────────────────────────
+function setMode(){
+  m.pop=m.p.mode==="fixed"?[.06,.12,.44,.38]:[1,0,0,0];
+  m.known=m.p.mode==="fixed"?[1,1,1,1]:[1,0,0,0];
+  m.trials=0;m.taken=0;m.carbonCost=0;m.fit=0;
+  m.nextTrial=wait(m.rE);m.events=[];
+}
+function evolution(h){
+  if(m.p.mode!=="search")return;
+  let u=0;
+  for(const c of m.cells)u+=c.oxy*c.cover*lig(c)/(1+lig(c));
+  u=sat(5.4*u/N);m.fit=u;
+  const a=m.pop,r=m.rE;
+  m.nextTrial-=1.35*m.p.mu*h;
+  while(m.nextTrial<=0){
+    m.nextTrial+=wait(r);
+    const c=m.cells[floor(r()*N)];
+    const price=min(c.fung*.025,.000025);
+    c.fung-=price;c.gas+=price;m.carbonCost+=price/N;
+    m.trials++;
+    const x=r(),k=x<.55?1:x<.8?2:3;
+    const chance=k===1?.32:.009+.47*a[1];
+    const accepted=r()<chance&&c.fung>.00001;
+    m.events.unshift({k,accepted,t:m.t});
+    if(m.events.length>32)m.events.pop();
+    if(accepted){
+      m.taken++;
+      const share=k===1?.035:.023;
+      for(let j=0;j<4;j++)a[j]*=1-share;
+      a[k]+=share;
+      if(!m.known[k]){
+        m.known[k]=1;
+        const texts=["",
+          "Обнаружена протоактивность: добавлен слабый окислительный путь.",
+          "Появилась MnP-подобная активность: доступна часть фенольной фракции.",
+          "Появилась LiP-подобная активность: расширился доступ к нефенольной фракции."
+        ];
+        note("evo",texts[k],c.i);
+        excite(closest(c.x,535),"food",.82);
+      }
+    }
+  }
+  const fit=[0,.12*u-.012,.25*u-.035,.33*u-.055];
+  let sum=0;
+  for(let j=0;j<4;j++){a[j]*=exp(fit[j]*h);sum+=a[j]}
+  for(let j=0;j<4;j++)a[j]/=sum;
+}
+function activity(c){
+  const a=m.pop,Hx=c.oxy/(c.oxy+.105),Mn=c.Mn/(c.Mn+.27);
+  return Hx*(.16*a[1]+.35*Mn*a[2]+.65*a[3]);
+}
+function decomp(c,dt){
+  const T=m.tropic,cc=m.co2;
+  const gamma=42*m.oxy/21*exp(.04*(T-25));
+  const photo=sat((cc-gamma)/(cc+390*(1+m.oxy/28))/.36);
+  const temp=exp(-sq((T-26)/12));
+  const wet=c.wet,hab=clamp(.12+1.28*sqrt(wet)-.4*pow(wet,4),0,1);
+  const moist=sat(.24+wet*1.4)*(1-.88*c.stress);
+  c.spores=clamp(c.spores+dt*(.1*hab-.055*c.spores),.02,1);
+  const prod=1.18*photo*temp*hab*max(0,1-c.tree/22)*
+    (.40+.53*min(1,c.tree/2)+.07*c.spores)*(c.fire?0:1);
+  const turn=c.tree*(.042+.032*(1-hab));
+  const leaf=c.tree*(1-exp(-turn*dt/max(c.tree,.01)));
+  c.tree+=prod*dt-leaf;addWood(c,leaf);c.npp+=prod*dt;
+  const e=activity(c),qn=pow(2,(T-25)/10),aer=.13+.87*c.oxy;
+  const frag=1+.36*m.p.bugs*(1-.55*wet);
+  const ea=moist*qn*(.24+.76*c.cover);
+  const rFast=ea*frag*(.06+.86*aer);
+  const rCort=ea*frag*(.012+.075*aer);
+  const rLig=ea*(.014+.027*aer+.69*c.oxy*e);
+  const rPeat=.003+(.028+.07*e)*c.oxy*ea;
+  const d0=c.d*(1-exp(-rFast*dt));
+  const b0=c.bark*(1-exp(-rCort*dt));
+  const g0=c.g*(1-exp(-rLig*dt));
+  const s0=c.s*(1-exp(-1.18*rLig*dt));
+  const p0=c.hum*(1-exp(-rPeat*dt));
+  const g1=c.pg*(1-exp(-.29*rLig*c.oxy*dt));
+  const s1=c.ps*(1-exp(-.34*rLig*c.oxy*dt));
+  c.d-=d0;c.bark-=b0;c.g-=g0;c.s-=s0;
+  c.hum-=p0;c.pg-=g1;c.ps-=s1;
+  const de=d0+b0+g0+s0+p0+g1+s1;
+  const ass=.19*de,mtn=c.fung*(1-exp(-(.49+.06*e+.37*c.stress)*qn*dt));
+  c.fung+=ass-mtn;c.gas+=de-ass+mtn;
+  c.respRate=(de-ass+mtn)/dt;
+  c.ligRate=(g0+s0+g1+s1)/dt;
+  c.uptake=sat(de/(dt*1.35)+.36*c.flush);
+  c.decayK=rLig;
+  const t=1-exp(-(.015+.116*wet*wet)*dt);
+  c.hum+=(c.d+c.bark)*t;
+  c.pg+=c.g*t;c.ps+=c.s*t;
+  c.d*=1-t;c.bark*=1-t;c.g*=1-t;c.s*=1-t;
+  const f=1-exp(-.0034*m.p.sub*wet*dt);
+  c.bur+=peat(c)*f;c.bl+=(c.pg+c.ps)*f;
+  c.pg*=1-f;c.ps*=1-f;c.hum*=1-f;c.charC*=1-f;
+}
+
+// ── 4. Граф мицелия ───────────────────────────────────────────────
+function makeNode(x,y,tip=false,ang=0,parent=null){
+  const r=m.rG;
+  const n={
+    id:++m.nextID,x,y,z:[],a:[],tip,ang,run:0,step:17+r()*17,
+    born:m.t,P:385000,v:0,psi:0,pi:0,act:0,hit:-100,
+    tag:"",hz:0,amp:0,local:0,V:-112,patch:r(),grade:r(),
+    cell:cellAt(x),signals:[],dead:false,fx:0
+  };
+  if(parent){
+    for(let k=0;k<3;k++){
+      n.a[k]=parent.a[k]*.43;parent.a[k]-=n.a[k];
+    }
+    n.P=parent.P;
+  }else n.a=[220+190*r(),18+19*r(),2.6+4*r()];
+  m.nodes.push(n);return n;
+}
+function linked(n,o){return n.z.some(e=>other(e,n)===o)}
+function link(a,b,fuse=false,radius=0){
+  if(a===b||linked(a,b))return null;
+  const d=dist(a,b);if(d<1)return null;
+  const r=m.rG,rr=radius||(fuse?1.5+r()*.8:1.65+r()*.94);
+  const s=(r()-.5)*min(d*.33,11),p=r()*TAU,ph=r()*TAU;
+  const pts=[];let L=0;
+  for(let k=0;k<=12;k++){
+    const t=k/12;
+    const bend=sin(t*PI)*(s+1.25*sin(t*TAU+p)+.75*sin(t*TAU*2+ph));
+    const pt={x:mix(a.x,b.x,t)+(b.y-a.y)*bend/d,y:mix(a.y,b.y,t)-(b.x-a.x)*bend/d};
+    if(k)L+=dist(pt,pts[k-1])*UM;
+    pts.push(pt);
+  }
+  const e={
+    id:++m.edgeID,a,b,pts,L,r:rr,fuse,j:[0,0,0],
+    phase:[r(),r(),r()],speed:[0,0,0],Q:0,
+    G:.00025*PI*pow(rr,4)/(8*.02*L),area:PI*rr*rr,
+    seed:floor(1e6*r()),born:m.t,dead:false
+  };
+  a.z.push(e);b.z.push(e);m.edges.push(e);return e;
+}
+function seedGraph(){
+  const r=m.rG,spine=[],ends=[];
+  for(let i=0;i<26;i++){
+    const n=makeNode(20+i*46.3,601+sin(i*.51)*26+sin(i*1.55+.7)*12+(r()-.5)*16);
+    if(i)link(spine[i-1],n,false,2.6+r()*.8);
+    spine.push(n);
+  }
+  for(let i=0;i<26;i++){
+    const times=i%3===0?2:1;
+    for(let k=0;k<times;k++){
+      const side=(i%2===0?-1:1)*(k===0?1:-1);
+      let prev=spine[i],theta=side*(.65+1.85*r());
+      for(let j=0;j<2+floor(r()*2.9);j++){
+        const x=clamp(prev.x+cos(theta)*(28+r()*15),12,W-12);
+        const y=clamp(prev.y+sin(theta)*(22+r()*11),509,706);
+        if(sq(x-prev.x)+sq(y-prev.y)<121)break;
+        const o=closest(x,y,prev);
+        if(o&&dist(o,{x,y})<14&&!linked(prev,o)&&dist(prev,o)>8){
+          link(prev,o,true);break;
+        }
+        const n=makeNode(x,y,false,theta);
+        link(prev,n,false,2.6-.22*j+.36*r());prev=n;theta+=(r()-.5)*1.42;
+        if(j===1&&r()<.44){
+          const aa=theta+(r()<.5?-.98:1.04);
+          const nx=clamp(n.x+cos(aa)*24,8,W-8);
+          const ny=clamp(n.y+sin(aa)*23,503,708);
+          if(Math.hypot(nx-n.x,ny-n.y)>3){
+            const o2=makeNode(nx,ny,true,aa);
+            link(n,o2);ends.push(o2);
+          }
+        }
+      }
+      if(prev!==spine[i]&&prev.z.length===1){
+        prev.tip=true;prev.ang=theta;ends.push(prev);
+      }
+    }
+  }
+  for(const n of ends){
+    if(n.z.length!==1)continue;
+    let best=43,p=null;
+    for(const o of m.nodes){
+      const d=dist(n,o);
+      if(d>9&&d<best&&!linked(n,o)&&o.z.length<4){
+        p=o;best=d;
+      }
+    }
+    if(p&&r()<.48){link(n,p,true);n.tip=false}
+  }
+  for(const n of m.nodes)n.born=-10;
+}
+function unlink(e){
+  const a=e.a.z,b=e.b.z;
+  a.splice(a.indexOf(e),1);b.splice(b.indexOf(e),1);
+  m.edges.splice(m.edges.indexOf(e),1);e.dead=true;
+}
+function recycle(except){
+  let best=Infinity,n=null;
+  for(const u of m.nodes){
+    if(u===except||u.id===m.pinned||!u.z.length||u.z.length>2||m.t-u.hit<2)continue;
+    if(u.z.length===2){
+      const a=other(u.z[0],u),b=other(u.z[1],u);
+      if(a===b||dist(a,b)>65||dist(a,b)<5)continue;
+    }
+    const v=u.born+(u.tip?30:0)+(u.z.length===2?22:0)+(u.id<=26?200:0)+u.a[0]*.05;
+    if(v<best){best=v;n=u}
+  }
+  if(!n){
+    for(const e of m.edges){
+      if(!e.fuse)continue;
+      const queue=[e.a],seen=new Set(queue);
+      while(queue.length){
+        const t=queue.pop();
+        for(const q of t.z){
+          if(q===e)continue;
+          const b=other(q,t);
+          if(!seen.has(b)){seen.add(b);queue.push(b)}
+        }
+      }
+      if(seen.has(e.b)){unlink(e);break}
+    }
+    return false;
+  }
+  const a=other(n.z[0],n),b=n.z.length===2?other(n.z[1],n):null;
+  for(let k=0;k<3;k++){
+    a.a[k]+=n.a[k]*(b?.5:1);
+    if(b)b.a[k]+=n.a[k]*.5;
+  }
+  while(n.z.length)unlink(n.z[0]);
+  if(b&&!linked(a,b))link(a,b,false,2.15);
+  m.nodes.splice(m.nodes.indexOf(n),1);
+  n.dead=true;m.recycled++;
+  return true;
+}
+function vig(n){
+  return min(n.a[0]/(100+n.a[0]),n.a[1]/(10+n.a[1]),n.a[2]/(1.5+n.a[2]));
+}
+function tipSpeed(n,c){
+  return n.tip?740*max(0,n.P/1e6-.175)*vig(n)*sqrt(c.oxy)*max(.04,1-.9*max(n.local,c.stress)):0;
+}
+
+// Решение гидравлической системы методом сопряжённых градиентов.
+function pressure(){
+  const ns=m.nodes,ee=m.edges;
+  for(const n of ns){
+    const c=m.cells[n.cell];
+    n.pi=R*(m.tropic+273.15)*(165+min(115,.12*n.a[0]+.6*n.a[1]+1.8*n.a[2]));
+    n.psi=-1e6*(.038+.425*sq(1-c.wet)+.118*(1-c.rh/100)+.14*max(n.local,c.stress));
+    n.eq=max(0,n.pi+n.psi);
+    n.GM=GM*(.68+.58*n.patch);
+    n.b=n.GM*n.eq-PI*4*tipSpeed(n,c)/3600;
+    n.diag=n.GM;n.res=n.b-n.GM*n.P;
+  }
+  for(const e of ee){
+    const d=e.G*(e.a.P-e.b.P);
+    e.a.res-=d;e.b.res+=d;e.a.diag+=e.G;e.b.diag+=e.G;
+  }
+  let rz=0;
+  for(const n of ns){n.dir=n.res/n.diag;rz+=n.dir*n.res}
+  let iter=0;
+  for(;iter<85&&rz>1e-6;iter++){
+    for(const n of ns)n.mat=n.GM*n.dir;
+    for(const e of ee){
+      const d=e.G*(e.a.dir-e.b.dir);
+      e.a.mat+=d;e.b.mat-=d;
+    }
+    let den=0;for(const n of ns)den+=n.dir*n.mat;
+    if(den<=1e-24)break;
+    const coef=rz/den;let next=0;
+    for(const n of ns){
+      n.P+=coef*n.dir;n.res-=coef*n.mat;
+      next+=n.res*n.res/n.diag;
+    }
+    const z=next/rz;
+    for(const n of ns)n.dir=n.res/n.diag+z*n.dir;
+    rz=next;
+  }
+  m.pcgit=iter;m.pErr=0;
+  for(const n of ns){
+    m.pErr=max(m.pErr,abs(n.res));n.P=max(0,n.P);
+    n.v=tipSpeed(n,m.cells[n.cell]);
+  }
+  for(const e of ee)e.Q=e.G*(e.a.P-e.b.P);
+}
+function transport(h){
+  const t=h*MICRO,errors=[0,0,0];
+  for(const n of m.nodes){n.take=[0,0,0];n.dx=[0,0,0];n.fx=0}
+  for(const e of m.edges){
+    const a=e.a,b=e.b,q=e.Q;
+    for(let k=0;k<3;k++){
+      const ci=a.a[k]/MV,cj=b.a[k]/MV;
+      const u=(q>=0?ci:cj)*q+DIFF[k]*e.area*(ci-cj)/e.L;
+      e.j[k]=u;(u>=0?a:b).take[k]+=abs(u)*t;
+    }
+  }
+  m.maxJ=[0,0,0];
+  for(const e of m.edges){
+    const a=e.a,b=e.b;
+    for(let k=0;k<3;k++){
+      const n=e.j[k]>=0?a:b;
+      const flux=e.j[k]*min(1,.78*n.a[k]/max(n.take[k],1e-15));
+      e.j[k]=flux;m.maxJ[k]=max(m.maxJ[k],abs(flux));
+      a.dx[k]-=flux*t;b.dx[k]+=flux*t;
+      e.phase[k]=fract(e.phase[k]+h*e.speed[k]);
+      const density=.5*(a.a[k]+b.a[k])/MV;
+      e.speed[k]=clamp(MICRO*flux/(max(density,1e-8)*e.area*e.L),-1.8,1.8);
+      if(k===0){a.fx+=abs(flux);b.fx+=abs(flux)}
+    }
+  }
+  m.lastFlux=m.t;
+  for(const c of m.cells){c.n=0;c.sum=0}
+  for(const n of m.nodes){
+    const c=m.cells[n.cell];
+    n.local*=exp(-h/6);
+    const u=sat(1-.83*max(c.stress,n.local));
+    for(let k=0;k<3;k++){errors[k]+=n.dx[k];n.a[k]+=n.dx[k]}
+    const uptake=u*(.35+.65*sqrt(c.oxy));
+    const growth=n.tip?.000105+.000001*n.v:0;
+    n.a[0]=(n.a[0]+(.017+.164*c.uptake)*(.42+1.05*n.patch)*uptake*t)*exp(-t*(.00018+growth));
+    n.a[1]=(n.a[1]+.0125*c.np*(.5+n.grade)*uptake*t)*exp(-t*(.000166+growth));
+    n.a[2]=(n.a[2]+.00178*c.pp*(1.52-n.grade)*uptake*t)*exp(-t*(.000156+growth));
+    c.n++;c.sum+=vig(n)*u;
+  }
+  for(const v of errors)m.fluxError=max(m.fluxError,abs(v));
+  for(const c of m.cells)c.cover=.035+.965*(1-exp(-c.sum/4.4));
+}
+function growth(h){
+  let nt=m.nodes.filter(n=>n.tip).length;
+  const r=m.rG;
+  for(const n of m.nodes.slice()){
+    if(n.dead||!n.tip)continue;
+    const c=m.cells[n.cell];
+    n.run+=n.v*h*MICRO/(3600*UM);
+    if(n.run<n.step)continue;
+    const x=n.x+cos(n.ang)*n.step,y=n.y+sin(n.ang)*n.step;
+    if(x<8||x>W-8||y>710||y<505){
+      n.ang=Math.atan2(600-n.y,(x<8||x>W-8)?600-n.x:cos(n.ang)*80)+(r()-.5)*.7;
+      n.run=0;continue;
+    }
+    let minD=13,tar=null;
+    for(const u of m.nodes){
+      if(u===n||abs(x-u.x)>minD)continue;
+      const d=Math.hypot(x-u.x,y-u.y);
+      if(d<minD){minD=d;tar=u}
+    }
+    if(tar){
+      if(!linked(tar,n)&&dist(n,tar)>7&&tar.z.length<5){
+        link(n,tar,true);n.tip=false;n.run=0;nt--;m.fusions++;
+        if(m.t-m.lastFusion>13){
+          note("net","Анастомоз "+pad(n.id,3)+" ↔ "+pad(tar.id,3)+". Формируется новый путь переноса.",n.cell,n);
+          m.lastFusion=m.t;
+        }
+      }else{n.run=0;n.ang+=1.25*(r()<.5?1:-1)}
+      continue;
+    }
+    if(m.nodes.length>=MAXNODE&&!recycle(n)){n.run=0;continue}
+    const l=m.cells[max(0,n.cell-1)],rgt=m.cells[min(N-1,n.cell+1)];
+    let theta=n.ang+.9*(r()-.5);
+    theta=Math.atan2(sin(theta)+.0022*(604-y)-.21*c.flush,cos(theta)+.88*(rgt.uptake-l.uptake));
+    const child=makeNode(x,y,true,theta,n);
+    link(n,child);n.run=0;n.tip=false;
+    if(nt<32&&vig(n)>.21&&r()<.36){
+      n.tip=true;n.ang=theta+(r()>.5?1.16:-1.16);
+      n.step=18+15*r();nt++;
+    }
+    if(child.cell!==n.cell&&m.cells[child.cell].uptake>.75){
+      excite(child,"food",.65);
+    }
+  }
+  if(nt<19){
+    for(let j=0;j<16;j++){
+      const n=m.nodes[floor(r()*m.nodes.length)];
+      if(!n.tip&&n.z.length<4&&vig(n)>.19&&n.P>180000){
+        n.tip=true;n.run=0;n.ang=TAU*r();n.step=17+r()*14;break;
+      }
+    }
+  }
+  m.tips=m.nodes.filter(n=>n.tip).length;
+}
+
+// ── 5. Локальное возбуждение и волны ─────────────────────────────
+function excite(n,kind,amp,edge=null,hz=0){
+  if(!n||n.dead||amp<.15||(edge&&m.t-n.hit<3.3))return;
+  n.hit=m.t;n.amp=amp;n.tag=kind;
+  n.hz=hz||(.5+4.5*sat(.38*vig(n)+.6*max(n.local,m.cells[n.cell].stress)));
+  n.act=amp;
+  n.signals.push({t:m.t,A:amp,f:n.hz,kind});
+  if(n.signals.length>12)n.signals.shift();
+  for(const e of n.z){
+    if(e===edge)continue;
+    const o=other(e,n);
+    if(edge&&m.t-o.hit<1.6)continue;
+    m.waves.push({
+      e,n,dst:o,start:m.t,end:m.t+e.L/185,
+      amp:amp*exp(-e.L/320)*.94,kind,hz:n.hz
+    });
+  }
+}
+function volts(n,t){
+  for(let j=n.signals.length-1;j>=0;j--){
+    const s=n.signals[j],u=t-s.t;
+    if(u<0)continue;
+    if(u>4)return -112;
+    return -112+s.A*exp(-u/1.34)*(6+33*sq(max(0,sin(TAU*s.f*u))));
+  }
+  return -112;
+}
+function pulses(){
+  for(let j=m.waves.length-1;j>=0;j--){
+    const w=m.waves[j];
+    if(w.e.dead||w.end<=m.t){
+      m.waves.splice(j,1);
+      if(!w.e.dead)excite(w.dst,w.kind,w.amp,w.e,w.hz);
+    }
+  }
+  for(const n of m.nodes){
+    n.V=volts(n,m.t);
+    n.act=m.t-n.hit>4?0:n.amp*exp(-(m.t-n.hit)/1.34);
+  }
+}
+function applyStress(n){
+  n.local=1;
+  m.cells[n.cell].stress=max(m.cells[n.cell].stress,.72);
+  excite(n,"stress",1);
+  note("net","Локальный стресс — узел "+pad(n.id,3)+". Снижены рост и поглощение. Возникла модельная волна.",n.cell,n);
+}
+
+// ── 6. Балансы, журнал, шаг интегрирования ───────────────────────
+function scan(){
+  const o={above:0,bur:0,peat:0,lig:0,gas:0,npp:0,fire:0,
+    drop:0,mb:0,charC:0,risk:0,water:0,resp:0,decay:0,bl:0};
+  for(const c of m.cells){
+    o.above+=live(c)/N;o.bur+=c.bur/N;o.peat+=peat(c)/N;
+    o.lig+=lig(c)/N;o.gas+=c.gas/N;o.npp+=c.npp/N;
+    o.fire+=c.fire?1:0;o.drop+=fuel(c)/N;o.mb+=c.fung/N;
+    o.charC+=c.charC/N;o.risk+=probability(c)/N;o.water+=c.water/N;
+    o.resp+=c.respRate/N;o.decay+=c.ligRate/N;o.bl+=c.bl/N;
+  }
+  return o;
+}
+function labTotal(){return m.A+m.rock+m.fossil+AREA*m.o.above}
+function monitor(){
+  if(!m.alarm&&m.oxy>=33.4-1e-7){
+    note("air","O₂ ≥ 33,4% — пройдена контрольная отметка. Проверяется влажность доступного топлива.");
+    m.alarm=true;
+  }
+  if(m.oxy<33.3)m.alarm=false;
+  const high=m.o.risk>.38;
+  if(high!==m.high&&m.t-m.riskTime>2){
+    m.high=high;m.riskTime=m.t;
+    note(high?"fire":"air",high?
+      "Много сухого топлива: средний модельный шанс очага при разряде превышает 38%.":
+      "Увлажнение или выгорание уменьшило шанс нового очага до "+fmt(m.o.risk*100,0)+"%.");
+  }
+  if(m.co2<300&&!m.low){
+    m.low=true;note("air","CO₂ ниже 300 ppm. Усилилось ограничение фотосинтеза.");
+  }
+  if(m.co2>301)m.low=false;
+  if(m.o.bur>=m.nextBur){
+    note("peat","Захоронено "+fmt(m.o.bur,2)+" кг C/м². В том числе лигнин: "+fmt(m.o.bl,3)+" кг C/м².");
+    m.nextBur+=.25;
+  }
+  if(m.o.fire>=4&&!m.mega){
+    m.mega=true;note("fire","Региональный пожар: одновременно горят "+m.o.fire+" из 12 участков.");
+  }
+  if(!m.o.fire)m.mega=false;
+}
+function stats(){
+  m.o=scan();
+  m.errC=labTotal()-m.initialC;
+  m.errF=m.o.above+m.o.bur+m.o.gas-m.o.npp-m.initialF;
+  m.rho=0;m.meanP=0;
+  for(const c of m.cells)m.rho+=airAt(c.x,ground(c.x)).rho/N;
+  for(const n of m.nodes)m.meanP+=n.P/m.nodes.length/1e6;
+  m.insect=clamp(.61*pow((m.press/101325)*m.oxy/28,.42),.32,.73);
+  m.activity=clamp((m.oxy-11)/18,.16,1.18)*exp(-sq((m.tropic-27)/13))*
+    (1-.52*m.o.fire/N)*sqrt(1.18/max(.7,m.rho));
+  monitor();
+}
+function snapshot(){
+  const o=m.o;
+  return {
+    t:m.t,years_geo:m.t*GEO,years_forest:m.t*YR,
+    co2:m.co2,o2:m.oxy,T:m.T,rho:m.rho,alpha:m.alpha,F:m.F,
+    ice:100*m.ice,peat:o.peat,lig:o.lig,bur:o.bur,burLig:o.bl,
+    decay:o.decay,flux:1000*m.B,weathering:m.sil,oxidation:m.ox,netC:m.annual,
+    stock:o.above,npp:o.npp,gas:o.gas,fire:o.fire,risk:100*o.risk,
+    water:o.water,vol:m.p.vol,rh:m.p.rh,wt:m.p.wt,sub:m.p.sub,
+    bugs:m.p.bugs,syr:m.p.syr,storm:m.p.storm,mu:m.p.mu,
+    mode:m.p.mode,seed:m.p.seed,nodes:m.nodes.length,edges:m.edges.length,
+    loops:m.edges.length-m.nodes.length+1,tips:m.tips,
+    fusions:m.fusions,P:m.meanP,proto:100*m.pop[1],
+    mnp:100*m.pop[2],lip:100*m.pop[3],enz:100*(1-m.pop[0]),
+    trials:m.trials,cost:m.carbonCost,errC:m.errC,errF:m.errF
+  };
+}
+function record(){
+  m.hist.push(snapshot());
+  if(m.hist.length>7201)m.hist.shift();
+}
+function update(h){
+  const old=m.o.above,prev=m.o.bur;
+  weather(h);fireStep(h);evolution(h);
+  m.untilFall-=h;
+  if(m.untilFall<=0){
+    fell(floor(m.rF()*N));m.untilFall=4.5+6*wait(m.rF);
+  }
+  for(const c of m.cells)decomp(c,YR*h);
+  if(m.tick%10===0){
+    pressure();transport(2*h);growth(2*h);
+  }
+  const o=scan();
+  climate(h,o.above-old,o.bur-prev);
+  stats();
+}
+function tick(){
+  m.tick++;m.t=m.tick*DT;
+  if(m.tick%5===0)update(5*DT);
+  pulses();
+  m.flight+=DT*m.activity;
+  for(const f of m.flies){
+    f.x+=DT*f.v*m.activity*f.dir;
+    if(f.x>W+80||f.x<-80){
+      f.x=f.dir>0?-79:W+79;
+      f.span=m.insect*f.sz;
+    }
+  }
+  if(m.tick%40===0)record();
+}
+function start(settings){
+  const p={...defaults,...settings};
+  const seed=clamp(floor(Number(p.seed)||320017),1,2147483646);
+  p.seed=seed;
+  const r=rng(seed+19);
+  m={
+    p,t:0,tick:0,logs:[],seq:0,hist:[],cells:[],waves:[],fronts:[],
+    flight:0,nodes:[],edges:[],nextID:0,edgeID:0,fusions:0,recycled:0,
+    tips:0,strikes:0,fluxError:0,bolt:null,pinned:-1,maxJ:[.01,.01,.01],
+    lastFusion:-10,alarm:false,high:false,riskTime:-10,nextBur:.25,
+    rG:rng(seed+389),rE:rng(seed+8109),rW:rng(seed+1945),
+    rL:rng(seed+37),rF:rng(seed+515),lastFlux:0
+  };
+  initGas();setMode();
+  m.untilStorm=wait(m.rW);m.untilFall=6.8;
+  for(let i=0;i<N;i++){
+    const c=makeCell(i,r);
+    m.cells.push(c);localWeather(c,0);
+  }
+  seedGraph();pressure();transport(0);growth(0);
+  m.o=scan();m.initialF=m.o.above;m.initialC=labTotal();
+  stats();
+  m.flies=[
+    {x:310,y:152,span:m.insect,sz:1,v:39,dir:1,ph:1},
+    {x:1004,y:199,span:.78*m.insect,sz:.78,v:31,dir:-1,ph:3},
+    {x:632,y:95,span:.58*m.insect,sz:.58,v:24,dir:1,ph:6}
+  ];
+  note("sys","Запуск расчёта · 12 участков · зерно "+seed+".");
+  note("peat","Активный торф: "+fmt(m.o.peat,2)+" кг C/м². Глубокий слой изолирован от грибов.");
+  const focus=closest(584,598);
+  excite(focus,"food",1);
+  note("net","Контакт с субстратом · узел "+pad(focus.id,3)+". Запущена модельная волна.",focus.cell,focus);
+  pulses();record();
+  sel={kind:"node",n:focus,i:focus.cell,x:focus.x,y:focus.y};
+  m.pinned=focus.id;
+  camera={z:1,x:0,y:0};world.style.touchAction="pan-y";
+  lastLog=-1;dirty=true;
+  syncControls();refreshUI();
+}
+
+// ── 7. Векторная палеоботаническая сцена ─────────────────────────
+function layer(w,h,paint,d=1){
+  const c=document.createElement("canvas");
+  c.width=round(w*d);c.height=round(h*d);
+  const ctx=c.getContext("2d");
+  ctx.scale(c.width/w,c.height/h);paint(ctx);return c;
+}
+function line(ctx,x,y,X,Y,color,width=1){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function ellipse(ctx,x,y,rx,ry,color,angle=0){
+  ctx.beginPath();ctx.ellipse(x,y,max(.01,rx),max(.01,ry),angle,0,TAU);
+  ctx.fillStyle=color;ctx.fill();
+}
+function glow(ctx,x,y,r,color){
+  const a=ctx.createRadialGradient(x,y,0,x,y,r);
+  a.addColorStop(0,color);a.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=a;ctx.fillRect(x-r,y-r,r*2,r*2);
+}
+function gradient(ctx,y,Y,stops){
+  const a=ctx.createLinearGradient(0,y,0,Y);
+  stops.forEach((c,i)=>a.addColorStop(i/(stops.length-1),c));
+  return a;
+}
+function tuft(ctx,x,y,s,r,dark=false){
+  ctx.save();ctx.translate(x,y);
+  for(let j=0;j<25;j++){
+    const a=-1.68+3.36*j/24+(r()-.5)*.2;
+    const len=s*(.54+.65*r());
+    const xx=sin(a)*len,yy=-cos(a)*len+abs(sin(a))*len*.48;
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(xx*.52,yy*.63-8,xx,yy);
+    ctx.strokeStyle=dark?"#224c40":j%4===0?"#9db866":j%3===0?"#638e51":"#427b50";
+    ctx.lineWidth=dark?1.1:.75+r()*.95;ctx.stroke();
+  }
+  ctx.restore();
+}
+function treeSprite(seed){
+  const r=rng(seed);
+  return layer(300,350,ctx=>{
+    ctx.translate(150,335);
+    ctx.rotate((r()-.5)*.13);
+    const top=-177-r()*23;
+    const trunk=ctx.createLinearGradient(-15,0,16,0);
+    trunk.addColorStop(0,"#162e28");trunk.addColorStop(.29,"#3c5440");
+    trunk.addColorStop(.65,"#697052");trunk.addColorStop(1,"#243a31");
+    ctx.fillStyle=trunk;
+    ctx.beginPath();ctx.moveTo(-25,4);
+    ctx.quadraticCurveTo(-8,-25,-9,-88);
+    ctx.lineTo(-5,top);ctx.lineTo(6,top);ctx.lineTo(11,-77);
+    ctx.quadraticCurveTo(12,-21,25,3);ctx.closePath();ctx.fill();
+    for(let j=0;j<42;j++){
+      const y=-5-j*4.35,w=10+min(9,42/(j+3))-j*.095;
+      for(let k=-2;k<=2;k++){
+        const x=k*w*.36+(j%2?1.7:0);
+        if(abs(x)>w*.86)continue;
+        ctx.beginPath();ctx.moveTo(x,y-3.4);
+        ctx.lineTo(x-1.7,y);ctx.lineTo(x,y+3.4);ctx.lineTo(x+1.7,y);
+        ctx.closePath();ctx.strokeStyle="rgba(192,199,129,.42)";
+        ctx.lineWidth=.65;ctx.stroke();
+        ellipse(ctx,x,y,.72,1.15,"#253f32");
+      }
+    }
+    function fork(x,y,L,a,k){
+      const xx=x+sin(a)*L,yy=y-cos(a)*L;
+      ctx.beginPath();ctx.moveTo(x,y);
+      ctx.quadraticCurveTo(x+sin(a)*L*.3,y-L*.53,xx,yy);
+      ctx.strokeStyle=k===2?"#536747":"#657b4e";
+      ctx.lineWidth=2+k*2.5;ctx.lineCap="round";ctx.stroke();
+      if(k>0){
+        fork(xx,yy,L*.71,a-.42-r()*.19,k-1);
+        fork(xx,yy,L*.74,a+.39+r()*.18,k-1);
+        tuft(ctx,xx,yy,13+r()*9,r);
+      }else{
+        tuft(ctx,xx,yy,25+r()*15,r);
+        if(r()<.55)ellipse(ctx,xx+3,yy-11,2.2,7,"#93844b",a*.45);
+      }
+    }
+    fork(0,top,48,-.43-r()*.12,2);
+    fork(0,top,48,.41+r()*.12,2);
+    for(let j=0;j<11;j++){
+      const y=top+11+j*8.5;
+      const side=j%2===0?-1:1;
+      ctx.beginPath();ctx.moveTo(0,y);
+      ctx.quadraticCurveTo(side*8,y-14,side*(16+r()*8),y-12+r()*9);
+      ctx.strokeStyle="#54794a";ctx.lineWidth=1.1;ctx.stroke();
+    }
+    for(let j=0;j<7;j++){
+      const s=j%2===0?1:-1;
+      ctx.beginPath();ctx.moveTo(0,-12);
+      ctx.quadraticCurveTo(s*14,-2,s*(18+22*r()),5+r()*6);
+      ctx.strokeStyle="#47583a";ctx.lineWidth=3+r()*3;ctx.stroke();
+    }
+  },1.35);
+}
+function distantTree(ctx,x,y,h,r,color){
+  const top=y-h;
+  line(ctx,x,y,x+2,top+h*.27,color,max(1,h*.025));
+  for(const dir of [-1,1]){
+    const xx=x+dir*h*.13;
+    line(ctx,x+2,top+h*.27,xx,top+h*.1,color,max(.8,h*.017));
+    for(const s of [-1,1]){
+      const a=xx+s*h*.065,yy=top+r()*h*.08;
+      line(ctx,xx,top+h*.1,a,yy,color,max(.7,h*.012));
+      for(let j=-4;j<=4;j++){
+        line(ctx,a,yy,a+j*h*.018,yy-(4-abs(j))*h*.016+r()*4,color,.8);
+      }
+    }
+  }
+}
+function fern(ctx,x,y,size,r){
+  ctx.save();ctx.translate(x,y);
+  for(let j=-3;j<=3;j++){
+    const a=j*.32,h=size*(.7+r()*.45);
+    const endX=sin(a)*h,endY=-cos(a)*h*.85;
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(endX*.18,endY*.85,endX,endY);
+    ctx.strokeStyle="#5f8c54";ctx.lineWidth=1.15;ctx.stroke();
+    for(let k=1;k<10;k++){
+      const t=k/10;
+      const xx=endX*(.36*t*(1-t)+t*t);
+      const yy=endY*(1.7*t*(1-t)+t*t);
+      const L=h*.12*sin(t*PI);
+      for(const d of [-1,1]){
+        line(ctx,xx,yy,xx+d*L+endX*.08,yy-L*.7,j%2?"#639553":"#477944",1.2);
+      }
+    }
+  }
+  ctx.restore();
+}
+function makeArt(){
+  const r=rng(1884239);
+  const sky=layer(W,361,ctx=>{
+    ctx.fillStyle=gradient(ctx,0,350,["#12323f","#31575b","#6d8b79","#a4a87b"]);
+    ctx.fillRect(0,0,W,361);
+    glow(ctx,718,92,235,"rgba(239,214,142,.48)");
+    ellipse(ctx,718,92,24,24,"rgba(246,225,166,.69)");
+    for(let i=0;i<21;i++){
+      ctx.fillStyle="rgba(241,224,160,.023)";
+      ctx.beginPath();ctx.moveTo(710+r()*16,96);
+      ctx.lineTo(320+r()*730,345);ctx.lineTo(380+r()*685,345);ctx.fill();
+    }
+    for(let j=0;j<3;j++){
+      ctx.beginPath();ctx.moveTo(0,335);
+      for(let x=0;x<=W;x+=3){
+        const y=183+j*31+20*sin(x*(.009+j*.002)+j)+8*sin(x*.034+j*8)+4*r();
+        ctx.lineTo(x,y);
+      }
+      ctx.lineTo(W,350);ctx.closePath();
+      ctx.fillStyle=["#456b63","#315953","#234841"][j];ctx.fill();
+    }
+    for(let j=0;j<3;j++){
+      ctx.globalAlpha=.35+j*.19;
+      for(let i=0;i<46;i++){
+        const x=r()*W,y=274+j*24,h=48+r()*(69+j*19);
+        distantTree(ctx,x,y,h,r,["#456f60","#224e43","#153c33"][j]);
+      }
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle=gradient(ctx,268,350,["#28534a","#315749","#162f2c"]);
+    ctx.fillRect(0,280,W,81);
+    for(let i=0;i<460;i++){
+      const x=r()*W,y=284+r()*52;
+      line(ctx,x,y,x+3+r()*31,y+(r()-.5)*1.4,"rgba(151,190,150,.18)",.4+r()*.8);
+    }
+    for(let i=0;i<27;i++){
+      const x=r()*W,y=290+r()*31,h=35+r()*65;
+      line(ctx,x,y,x-2,y-h,"#466c45",2+r()*2);
+      for(let j=0;j<8;j++){
+        const yy=y-h*j/8;
+        line(ctx,x-3,yy,x+3,yy,"#829962",.65);
+        for(const d of [-1,1]){
+          line(ctx,x,yy,x+d*(6+r()*10),yy-10-r()*5,"#547d4d",.7);
+        }
+      }
+    }
+  },1.25);
+  const soil=layer(W,H,ctx=>{
+    ctx.beginPath();ctx.moveTo(0,H);
+    for(let x=0;x<=W;x+=2)ctx.lineTo(x,ground(x));
+    ctx.lineTo(W,H);ctx.closePath();
+    ctx.fillStyle=gradient(ctx,335,730,["#463328","#2c211a","#111c1f","#07161c","#08141b"]);
+    ctx.fill();
+    ctx.save();ctx.clip();
+    for(let j=0;j<44;j++){
+      ctx.beginPath();
+      const b=337+j*3.33;
+      for(let x=0;x<=W;x+=6){
+        const y=b+3*sin(x*.021+j*.2)+1.5*sin(x*.063+j)+r()*2;
+        if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=j%5===0?"rgba(205,152,85,.18)":"rgba(85,59,39,.38)";
+      ctx.lineWidth=.5+r()*2;ctx.stroke();
+    }
+    for(let i=0;i<5400;i++){
+      const x=r()*W,y=333+r()*405;
+      const col=y<470?
+        (r()<.6?"rgba(214,166,105,.13)":"rgba(13,19,17,.36)"):
+        (r()<.55?"rgba(72,122,121,.1)":"rgba(130,144,129,.06)");
+      ellipse(ctx,x,y,.3+r()*2,.2+r()*.85,col,r()*.8);
+    }
+    for(let i=0;i<58;i++){
+      let x=r()*W,y=330+r()*26;
+      ctx.beginPath();ctx.moveTo(x,y);
+      for(let j=0;j<15;j++){
+        x+=(r()-.5)*11;y+=3+r()*7;
+        ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle="rgba(160,121,74,.32)";
+      ctx.lineWidth=.5+r()*1.8;ctx.stroke();
+    }
+    for(let y=490;y<735;y+=18){
+      for(let x=8;x<W;x+=18){
+        ellipse(ctx,x,y,.62,.62,"rgba(117,173,172,.15)");
+      }
+    }
+    for(let i=0;i<120;i++){
+      const x=r()*W,y=485+r()*250;
+      ellipse(ctx,x,y,2+r()*7,1+r()*3,"rgba(46,71,72,.17)",r()*PI);
+    }
+    ctx.restore();
+    for(let i=0;i<N;i++){
+      const x=i*CW;
+      line(ctx,x,342,x,468,"rgba(209,185,143,.075)",1);
+      line(ctx,x,498,x,718,"rgba(116,195,189,.045)",1);
+    }
+  },1.25);
+  const undergrowth=layer(W,361,ctx=>{
+    for(let i=0;i<69;i++){
+      const x=r()*W;
+      fern(ctx,x,ground(x)+2,13+r()*42,r);
+    }
+    for(let i=0;i<520;i++){
+      const x=r()*W,y=ground(x);
+      line(ctx,x,y,x+(r()-.5)*8,y-r()*12,"rgba(97,132,75,.55)",.8+r()*.8);
+    }
+  },1.25);
+  const trees=[];
+  for(let i=0;i<12;i++)trees.push(treeSprite(71+i*613));
+  const cloud=layer(650,190,ctx=>{
+    for(let i=0;i<84;i++){
+      const x=55+r()*540,y=34+r()*84;
+      glow(ctx,x,y,44+r()*85,"rgba(15,29,42,.60)");
+    }
+  },1);
+  return {sky,soil,undergrowth,trees,cloud};
+}
+function drawTreeLayer(){
+  const heights=[287,156,231,115,273,181,120,254,150,300,172,257];
+  for(let pass=0;pass<2;pass++){
+    for(let i=0;i<N;i++){
+      if((heights[i]>210?1:0)!==pass)continue;
+      const c=m.cells[i],x=c.x+11*sin(i*7.27),y=ground(x)+6;
+      const h=heights[i]*clamp(.62+.38*sqrt(c.tree/10),.36,1.18);
+      const w=h*300/335;
+      g.save();g.translate(x,y);
+      g.rotate(.004*sin(m.t*.71+i*.38)*(1+c.cloud*3));
+      g.globalAlpha=clamp(.55+.45*c.tree/8,.3,1)*(1-.45*c.charred);
+      g.drawImage(art.trees[i],-w/2,-h,w,h*350/335);
+      g.restore();
+      if(c.charred>.04){
+        g.save();g.globalAlpha=.7*c.charred;
+        line(g,x,y,x+1,y-h*.54,"#1c2420",6+h*.023);g.restore();
+      }
+    }
+  }
+}
+function dragonfly(f){
+  const x=f.x,y=f.y+15*sin(m.flight*.65+f.ph)+6*cos(m.flight*1.35+f.ph);
+  const s=f.span/.61;
+  g.save();g.translate(x,y);g.scale(f.dir*s,s);
+  g.rotate(.05*cos(m.flight*.78+f.ph));
+  const beat=reduced?1:.66+.33*abs(sin(m.t*31+f.ph));
+  for(const d of [-1,1]){
+    for(const side of [-1,1]){
+      g.save();g.scale(1,d*beat);
+      g.beginPath();g.moveTo(-2,0);
+      g.bezierCurveTo(side*12,6,side*29,32,side*35,49);
+      g.bezierCurveTo(side*21,48,side*8,32,-2,0);
+      g.fillStyle="rgba(191,225,203,.29)";g.fill();
+      g.strokeStyle="rgba(207,241,215,.72)";g.lineWidth=.85;g.stroke();
+      line(g,-2,0,side*31,46,"rgba(39,84,75,.76)",.7);
+      for(let j=1;j<=7;j++){
+        const t=j/8;
+        line(g,side*(t*32-2),t*46,side*(t*28+2),t*46+5,"rgba(38,78,70,.56)",.5);
+      }
+      g.restore();
+    }
+  }
+  line(g,-43,0,8,0,"#162e28",4.5);
+  for(let j=0;j<10;j++){
+    line(g,-41+j*4,-1.6,-40+j*4,1.6,"#ba9b5e",.9);
+  }
+  ellipse(g,2,0,10,4.5,"#355744");
+  ellipse(g,10,0,5.2,4,"#254838");
+  ellipse(g,12,-2,2.8,2,"#bfcc80");
+  ellipse(g,12,2,2.8,2,"#7eab72");
+  for(let j=0;j<3;j++){
+    line(g,3-j*2,2,8-j*3,9,"#19332c",.9);
+  }
+  g.restore();
+}
+function drawWeather(){
+  for(const a of m.fronts){
+    g.save();g.globalAlpha=a.mag*.90;
+    g.drawImage(art.cloud,a.x-a.w*1.35,-37,a.w*2.7,187);
+    g.restore();
+    const r=rng(31);
+    for(let j=0;j<145;j++){
+      const x=a.x+(r()-.68)*a.w*1.9;
+      const y=55+fract(r()+m.t*(.5+r()*.6))*270;
+      const c=m.cells[cellAt(x)];
+      line(g,x,y,x-3,y+8+r()*12,"rgba(172,215,225,"+(.13*c.rain)+")",.85);
+    }
+  }
+  if(m.bolt){
+    const d=m.t-m.bolt.t;
+    if(d<.53){
+      const x=m.bolt.x,r=rng(m.bolt.seed);
+      g.save();g.globalAlpha=exp(-d*6.5);
+      if(!reduced)glow(g,x,160,186,"rgba(177,209,255,.39)");
+      let X=x-31,Y=22;
+      g.shadowColor="#8cceff";g.shadowBlur=12;
+      for(let j=1;j<=17;j++){
+        const t=j/17,xx=x+(r()-.5)*55*(1-t)-31*(1-t),yy=mix(22,ground(x),t);
+        line(g,X,Y,xx,yy,"#e3f6ff",2.1);
+        if(j%4===0)line(g,xx,yy,xx+(r()-.5)*85,yy+26,"#a6d6ff",.8);
+        X=xx;Y=yy;
+      }
+      g.restore();
+    }
+  }
+}
+function drawLog(c){
+  const x=c.x,y=ground(x)+21+3*sin(c.i*2.3);
+  const mass=fuel(c),width=clamp(27+27*ln(1+mass),20,86);
+  const thick=clamp(5+mass*.82,5,13);
+  g.save();g.translate(x,y);g.rotate(.102*sin(c.i*3.88+3));
+  const grad=gradient(g,-thick,thick,["#95714b","#684a31","#382a20","#211d17"]);
+  g.fillStyle=grad;g.fillRect(-width/2,-thick,width,thick*2);
+  ellipse(g,-width/2,0,5.4,thick,"#493323");
+  ellipse(g,width/2,0,6.3,thick,"#a28661");
+  for(let j=1;j<5;j++){
+    g.beginPath();g.ellipse(width/2,0,1.1*j,thick*j/5,0,0,TAU);
+    g.strokeStyle="#67523b";g.lineWidth=.7;g.stroke();
+  }
+  const r=rng(913+c.i*37);
+  for(let j=0;j<17;j++){
+    const xx=-width/2+r()*width*.75,yy=(r()-.5)*thick*1.8;
+    line(g,xx,yy,xx+width*.2,yy+(r()-.5)*3,"rgba(213,174,112,.25)",.45+r());
+  }
+  const n=floor(c.cover*9);
+  for(let j=0;j<n;j++){
+    const xx=-width/2+r()*width*.8,yy=(r()-.5)*thick;
+    g.beginPath();g.moveTo(xx,yy);
+    for(let k=1;k<=5;k++)g.lineTo(xx+k*2.5,yy+sin(k*1.5+j)*2);
+    g.lineWidth=.6;g.strokeStyle="rgba(193,224,190,.65)";g.stroke();
+  }
+  if(c.charred>.05){
+    g.fillStyle="rgba(11,14,13,"+(.72*c.charred)+")";
+    g.fillRect(-width/2,-thick,width,thick*2);
+  }
+  g.restore();
+  if(m.p.bugs>0&&mass>.7){
+    for(let k=0;k<min(3,Math.ceil(m.p.bugs));k++){
+      const t=m.t*(.8+m.p.bugs*.12)+c.i*4+k*3;
+      const bx=x+sin(t*.43)*width*.34,by=y+thick+3+k*2;
+      for(let j=0;j<9;j++){
+        const xx=bx-j*1.7,yy=by+sin(j*.6+t)*1.5;
+        ellipse(g,xx,yy,1.45,1.18,"#9b8252");
+        line(g,xx,yy,xx+sin(t*4+j),yy+2.4,"#9b8252",.5);
+      }
+    }
+  }
+}
+function drawPeat(){
+  for(const c of m.cells){
+    const x=c.i*CW,wetY=389+55*(1-c.wet);
+    const thickness=4+22*(1-exp(-c.bur*.8));
+    g.fillStyle="rgba(52,118,133,"+(.04+c.wet*.15)+")";
+    g.fillRect(x,wetY,CW,462-wetY);
+    const a=sat((c.pg+c.ps)/3.7);
+    for(let j=0;j<9;j++){
+      const y=391+j*6+2*sin(c.i*2+j);
+      g.beginPath();g.moveTo(x+2,y);
+      for(let k=1;k<=12;k++)g.lineTo(x+k*8.1,y+sin(k*.8+c.i+j)*1.8);
+      g.strokeStyle="rgba(221,153,77,"+(.035+.20*a)+")";
+      g.lineWidth=1.1+(j%3)*.6;g.stroke();
+    }
+    g.fillStyle="#0b1418";g.fillRect(x,467-thickness,CW+1,thickness);
+    for(let j=0;j<3;j++){
+      const y=465-thickness+j*thickness/3;
+      line(g,x,y,x+CW,y-1,"rgba(131,151,144,.23)",.8);
+    }
+    if(c.bur>.01){
+      const yy=431+fract(m.t*.135+c.i*.72)*28;
+      g.save();g.globalAlpha=min(.65,.1+c.bur*.4);
+      line(g,c.x,yy-5,c.x,yy+3,"#dfae64",1);
+      line(g,c.x,yy+3,c.x-3,yy,"#dfae64",1);
+      line(g,c.x,yy+3,c.x+3,yy,"#dfae64",1);
+      g.restore();
+    }
+    for(let j=0;j<4;j++){
+      const yy=455-fract(m.t*.13+c.i*.37+j*.27)*48;
+      const xx=x+17+j*21+sin(m.t+j)*3;
+      g.beginPath();g.arc(xx,yy,1.2+j*.25,0,TAU);
+      g.strokeStyle="rgba(158,196,176,"+(.05+.27*c.wet)+")";
+      g.lineWidth=.65;g.stroke();
+    }
+  }
+  g.beginPath();
+  for(let i=0;i<N;i++){
+    const c=m.cells[i],x=c.x,y=389+55*(1-c.wet);
+    if(!i)g.moveTo(0,y);
+    g.lineTo(x,y);
+    if(i===N-1)g.lineTo(W,y);
+  }
+  g.strokeStyle="rgba(108,200,213,.62)";g.lineWidth=1.4;g.stroke();
+  line(g,0,468,W,468,"#465957",1);
+}
+function flames(c){
+  if(!c.fire)return;
+  const x=c.x,y=ground(x)+8,f=c.fire,t=m.t;
+  glow(g,x,y-28,95*f+30,"rgba(249,121,48,.45)");
+  for(let j=0;j<13;j++){
+    const xx=x+(j-6)*5.5;
+    const h=(38+55*(.5+.5*sin(t*8+j*13)))*f+15;
+    const w=5+6*f,b=sin(t*7+j)*9+6;
+    const grad=gradient(g,y-h,y,["#e9461b","#ff9b29","#ffde83"]);
+    g.beginPath();g.moveTo(xx-w,y);
+    g.bezierCurveTo(xx-w*2,y-h*.4,xx+b*1.4,y-h*.58,xx+b,y-h);
+    g.bezierCurveTo(xx+w,y-h*.55,xx+w*1.3,y-h*.22,xx+w,y);
+    g.closePath();g.fillStyle=grad;g.fill();
+  }
+  for(let j=0;j<10;j++){
+    const u=fract(m.t*.23+j*.17);
+    glow(g,x+u*54+sin(j*5+t)*10,y-48-u*170,17+u*33,
+      "rgba(43,46,43,"+(.34*(1-u)*f)+")");
+  }
+  for(let j=0;j<20;j++){
+    const u=fract(t*.56+j*.37);
+    ellipse(g,x+sin(j*1.3+t)*25+u*23,y-u*126,1,1.7,"rgba(255,176,69,"+(1-u)+")");
+  }
+}
+function edgePoint(e,t){
+  const q=clamp(t,0,.999999)*12,k=floor(q),a=e.pts[k],b=e.pts[k+1];
+  return {x:mix(a.x,b.x,q-k),y:mix(a.y,b.y,q-k)};
+}
+function edgePath(e){
+  g.beginPath();g.moveTo(e.pts[0].x,e.pts[0].y);
+  for(let j=1;j<e.pts.length;j++)g.lineTo(e.pts[j].x,e.pts[j].y);
+}
+function drawNetwork(){
+  const channels=[$("ch0").checked,$("ch1").checked,$("ch2").checked];
+  g.save();g.lineCap="round";g.lineJoin="round";
+  for(const e of m.edges){
+    const act=sat(abs(e.Q)/6),a=min(vig(e.a),vig(e.b));
+    edgePath(e);
+    g.strokeStyle=e.fuse?"rgba(123,106,181,.23)":"rgba(69,177,161,.14)";
+    g.lineWidth=e.r*2.2;g.stroke();
+    g.strokeStyle=e.fuse?
+      "rgba(173,143,237,"+(.45+.4*a)+")":
+      "rgba(121,210,184,"+(.31+.29*a+.28*act)+")";
+    g.lineWidth=.45+e.r*.42;g.stroke();
+  }
+  for(const e of m.edges){
+    for(let k=0;k<3;k++){
+      if(!channels[k]||abs(e.j[k])<1e-10)continue;
+      const ratio=abs(e.j[k])/(m.maxJ[k]+1e-12);
+      const count=ratio>.4?3:ratio>.08?2:1;
+      for(let j=0;j<count;j++){
+        const t=fract(e.phase[k]+(m.t-m.lastFlux)*e.speed[k]+j/count);
+        const p=edgePoint(e,t);
+        const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=max(1,Math.hypot(dx,dy));
+        const shift=(k-1)*1.28;
+        g.globalAlpha=.35+.65*sqrt(ratio);
+        ellipse(g,p.x-shift*dy/d,p.y+shift*dx/d,.9+1.4*sqrt(ratio),.9+1.4*sqrt(ratio),colors[k]);
+      }
+    }
+  }
+  g.globalAlpha=1;
+  for(const n of m.nodes){
+    const a=vig(n),P=sat(n.P/550000);
+    const radius=1.7+.45*min(4,n.z.length);
+    if(n.tip){
+      const ex=n.x+cos(n.ang)*n.run,ey=n.y+sin(n.ang)*n.run;
+      line(g,n.x,n.y,ex,ey,"rgba(167,235,193,.85)",1.4);
+      glow(g,ex,ey,9,"rgba(139,238,173,.32)");
+      ellipse(g,ex,ey,1.9,1.9,"#c9f7ac");
+    }
+    ellipse(g,n.x,n.y,radius+1,radius+1,"#0b2729");
+    ellipse(g,n.x,n.y,radius,radius,
+      "rgba("+round(72+88*a)+","+round(124+100*P)+","+round(112+83*a)+",.94)");
+    if(n.z.length>2&&n.z.some(e=>e.fuse)){
+      g.beginPath();g.moveTo(n.x,n.y-5.7);g.lineTo(n.x+5.7,n.y);
+      g.lineTo(n.x,n.y+5.7);g.lineTo(n.x-5.7,n.y);g.closePath();
+      g.strokeStyle="#b69cf1";g.lineWidth=.9;g.stroke();
+    }
+    if(n.local>.02)glow(g,n.x,n.y,15,"rgba(255,107,91,"+n.local*.52+")");
+    if(n.act>.04&&$("chS").checked){
+      const hue=n.tag==="heat"||n.tag==="stress"?"#ff9879":"#a4ffe1";
+      glow(g,n.x,n.y,10+n.act*12,n.tag==="food"?"rgba(98,240,181,.4)":"rgba(255,135,86,.36)");
+      g.beginPath();g.arc(n.x,n.y,4+8*n.act,0,TAU);
+      g.strokeStyle=hue;g.lineWidth=.8+n.act;g.stroke();
+    }
+  }
+  if($("chS").checked){
+    for(const w of m.waves){
+      if(w.e.dead)continue;
+      const u=sat((m.t-w.start)/(w.end-w.start));
+      const a=w.e.a===w.n;
+      const p=edgePoint(w.e,a?u:1-u);
+      const col=w.kind==="food"?"#beffe0":"#ffae83";
+      for(let j=1;j<=4;j++){
+        const t=clamp(u-j*.044,0,1);
+        const q=edgePoint(w.e,a?t:1-t);
+        g.globalAlpha=(1-j/5)*w.amp;
+        ellipse(g,q.x,q.y,3,3,col);
+      }
+      g.globalAlpha=1;
+      glow(g,p.x,p.y,14,w.kind==="food"?"rgba(130,255,208,.66)":"rgba(255,133,85,.64)");
+      ellipse(g,p.x,p.y,2.6+1.8*w.amp,2.6+1.8*w.amp,col);
+      ellipse(g,p.x,p.y,1.5,1.5,"#ffffff");
+    }
+  }
+  g.restore();
+}
+function drawSpores(){
+  for(let i=0;i<87;i++){
+    const x=fract(i*.6180339+m.t*.009)*W;
+    const y=36+fract(i*.381966+m.t*.021)*285;
+    const c=m.cells[cellAt(x)];
+    const a=.12+.37*c.spores;
+    ellipse(g,x+sin(i+m.t*.8)*7,y,1.05,1.05,"rgba(228,217,137,"+a+")");
+  }
+}
+function badge(x,y,text,color="#a8e6d7"){
+  g.save();g.font="600 12px monospace";
+  const width=g.measureText(text).width+20;
+  g.fillStyle="rgba(5,16,20,.82)";g.fillRect(x,y,width,25);
+  g.fillStyle=color;g.fillRect(x,y,2.2,25);
+  g.fillText(text,x+10,y+16.8);
+  g.restore();
+}
+function selectedPoint(){
+  if(sel.kind==="node")return sel.n;
+  if(sel.kind==="air")return {x:sel.x,y:sel.y};
+  const x=cx(sel.i);
+  return {x,y:sel.kind==="wood"?ground(x)+21:427};
+}
+function render(){
+  g.setTransform(world.width/W,0,0,world.height/H,0,0);
+  g.clearRect(0,0,W,H);
+  g.save();g.scale(camera.z,camera.z);g.translate(-camera.x,-camera.y);
+  g.drawImage(art.sky,0,0,W,361);
+  const cloud=m.cells.reduce((s,c)=>s+c.cloud,0)/N;
+  g.fillStyle="rgba(13,29,43,"+(.31*cloud)+")";
+  g.fillRect(0,0,W,350);
+  drawTreeLayer();
+  g.drawImage(art.soil,0,0,W,H);
+  g.drawImage(art.undergrowth,0,0,W,361);
+  drawSpores();
+  for(const f of m.flies)dragonfly(f);
+  drawWeather();
+  for(const c of m.cells)drawLog(c);
+  drawPeat();
+  for(const c of m.cells)flames(c);
+  drawNetwork();
+  for(let i=0;i<N;i++){
+    g.font="10px monospace";g.fillStyle="rgba(216,223,197,.52)";
+    g.fillText(pad(i+1),i*CW+6,378);
+  }
+  g.restore();
+  if(camera.z===1){
+    badge(15,14,"01  ПОЛОГ  /  "+fmt(m.tropic)+" °C");
+    badge(15,385,"02  ТОРФ  /  "+fmt(m.o.peat,2)+" кг C/м²","#edc18a");
+    badge(15,478,"03  МИЦЕЛИЙ  /  "+m.nodes.length+" УЗЛОВ","#90dfd9");
+    badge(933,14,"RH "+fmt(m.p.rh,0)+"%  ·  ОЧАГИ "+m.o.fire,m.o.fire?"#ff967a":"#b4ded2");
+    g.font="11px monospace";g.fillStyle="#7caaae";
+    g.fillText("200 мкм",1110,718);
+    line(g,1114,706,1164,706,"#91c9c8",1.5);
+    line(g,1114,702,1114,710,"#91c9c8",1.2);
+    line(g,1164,702,1164,710,"#91c9c8",1.2);
+  }
+  if(inspecting&&sel){
+    const p=selectedPoint(),x=(p.x-camera.x)*camera.z,y=(p.y-camera.y)*camera.z;
+    const radius=sel.kind==="node"?12:18;
+    g.save();
+    g.strokeStyle="#e0fff2";g.lineWidth=1.2;
+    g.beginPath();g.arc(x,y,radius,0,TAU);g.stroke();
+    for(const dir of [-1,1]){
+      line(g,x+dir*(radius+3),y,x+dir*(radius+10),y,"#c8f6e9",1.1);
+      line(g,x,y+dir*(radius+3),x,y+dir*(radius+10),"#c8f6e9",1.1);
+    }
+    const label=sel.kind==="node"?"H-"+pad(sel.n.id,3):zone(sel.i);
+    const lx=clamp(x+19,10,W-95),ly=clamp(y-36,4,H-30);
+    badge(lx,ly,label);
+    g.restore();
+  }
+}
+
+// ── 8. Научная панель и измерения ────────────────────────────────
+const fields={
+  co2:["CO₂","ppm","#78c8ef",1],
+  o2:["O₂","%","#6ce6c6",4],
+  T:["Глобальная температура","°C","#ffac78",2],
+  rho:["Плотность воздуха","кг/м³","#92d7e9",4],
+  F:["Радиационное воздействие","Вт/м²","#e4bc79",3],
+  alpha:["Альбедо","","#96bde7",5],
+  ice:["Индекс оледенения","%","#b4dcf7",2],
+  risk:["Риск при разряде","%","#ef9073",1],
+  fire:["Горящие участки","шт.","#ff8464",0],
+  water:["Влажность топлива","%","#70bdeb",2],
+  peat:["Активный торф","кг C/м²","#d3a767",3],
+  lig:["Доступный лигнин","кг C/м²","#e5b47e",3],
+  bur:["Захороненный углерод","кг C/м²","#e1c691",3],
+  burLig:["Захороненный лигнин","кг C/м²","#ba916d",3],
+  decay:["Распад лигнина","кг C/м²/год","#cec184",4],
+  flux:["Поток захоронения","Тг C/год","#dbbc7f",2],
+  netC:["Баланс обменного C","Гт C/год","#71c8c7",4],
+  nodes:["Узлы мицелия","шт.","#70e2c5",0],
+  loops:["Независимые контуры","шт.","#bd9afe",0],
+  P:["Средний тургор","МПа","#85dfe0",4],
+  enz:["Новые фенотипы","%","#bea0fb",2],
+  trials:["Испытания","шт.","#bc9eee",0]
+};
+const metricNames=[
+  ["o2","КИСЛОРОД"],["co2","УГЛЕКИСЛЫЙ ГАЗ"],["T","КЛИМАТ"],
+  ["rho","ПЛОТНОСТЬ ВОЗДУХА"],["risk","РИСК ПРИ РАЗРЯДЕ"],["bur","ЗАХОРОНЕНИЕ"]
+];
+function buildPanels(){
+  $("metrics").innerHTML=metricNames.map(([key,label])=>
+    `<div class="card metric" data-field="${key}" tabindex="0">
+      <div class="label">${label}</div>
+      <div class="val" id="v-${key}" style="color:${fields[key][2]}"></div>
+      <div class="sub" id="s-${key}"></div>
+      <canvas width="240" height="38" id="spark-${key}"></canvas>
+    </div>`).join("");
+  for(const [key,v] of Object.entries(fields)){
+    const o=document.createElement("option");
+    o.value=key;o.textContent=v[0];$("chartField").appendChild(o);
+  }
+  $("chartField").value="co2";
+}
+function row(label,value,color=""){
+  return `<div class="data-row"><span>${label}</span><b style="color:${color||"inherit"}">${value}</b></div>`;
+}
+function spark(key){
+  const c=$("spark-"+key),ctx=c.getContext("2d");
+  const data=m.hist.slice(-160).map(a=>a[key]);
+  ctx.clearRect(0,0,c.width,c.height);
+  if(data.length<2)return;
+  const lo=min(...data),hi=max(...data),d=max(hi-lo,1e-12);
+  ctx.beginPath();
+  data.forEach((v,j)=>{
+    const x=j/(data.length-1)*c.width,y=33-28*(v-lo)/d;
+    if(j)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+  });
+  ctx.lineWidth=2;ctx.strokeStyle=fields[key][2];ctx.stroke();
+  ctx.lineTo(c.width,38);ctx.lineTo(0,38);ctx.closePath();
+  ctx.globalAlpha=.28;ctx.fillStyle=fields[key][2];ctx.fill();ctx.globalAlpha=1;
+}
+function updateMeters(){
+  const values={
+    o2:[fmt(m.oxy,3)+"%","pO₂ ≈ "+fmt(m.press*m.oxy/1e5,2)+" кПа"],
+    co2:[fmt(m.co2,1)+" ppm","ΔF "+sign(m.F,2)+" Вт/м²"],
+    T:[fmt(m.T,2)+" °C","Альбедо "+fmt(m.alpha,4)],
+    rho:[fmt(m.rho,4),"кг/м³ · "+fmt(m.press/1000,2)+" кПа"],
+    risk:[fmt(100*m.o.risk,1)+"%","Mₑ "+fmt(limit(),1)+"% · "+m.o.fire+" очагов"],
+    bur:[fmt(m.o.bur,3),"кг C/м² · "+fmt(1000*m.B,2)+" Тг/год"]
+  };
+  for(const [k] of metricNames){
+    $("v-"+k).textContent=values[k][0];
+    $("s-"+k).textContent=values[k][1];spark(k);
+  }
+}
+function updateInspector(){
+  if(sel.kind==="node"&&sel.n.dead){
+    const n=closest(sel.x,sel.y);
+    sel={kind:"node",n,i:n.cell,x:n.x,y:n.y};m.pinned=n.id;
+  }
+  const c=m.cells[sel.i];
+  const status=m.p.mode==="none"?"Фоновый распад":
+    m.pop[0]>.995?"Поиск функциональных вариантов":
+    "Преобладает: "+names[m.pop.indexOf(max(...m.pop))];
+  let data="",title="",sub="",text="";
+  $("scopeWrap").style.display=sel.kind==="node"?"block":"none";
+  document.querySelectorAll("[data-kind]").forEach(b=>b.classList.toggle("active",b.dataset.kind===sel.kind));
+  if(sel.kind==="node"){
+    const n=sel.n;
+    title="Узел H-"+pad(n.id,3);
+    sub=zone(c.i)+" · "+(n.tip?"растущая вершина":n.z.length>2?"ветвление":"транспортная гифа");
+    data+=row("Связей",n.z.length+" · "+n.z.filter(e=>e.fuse).length+" слияний");
+    data+=row("Тургор P",fmt(n.P/1e6,4)+" МПа","#73e4c6");
+    data+=row("Осмотическое давление",fmt((n.pi||0)/1e6,4)+" МПа");
+    data+=row("Потенциал воды почвы",fmt((n.psi||0)/1e6,4)+" МПа");
+    data+=row("Рост кончика",fmt(n.v,2)+" мкм/ч");
+    data+=row("Углерод C",fmt(n.a[0],2)+" фмоль",colors[0]);
+    data+=row("Азот N",fmt(n.a[1],3)+" фмоль",colors[1]);
+    data+=row("Фосфор P",fmt(n.a[2],3)+" фмоль",colors[2]);
+    const e=n.z.slice().sort((a,b)=>abs(b.Q)-abs(a.Q))[0];
+    if(e){
+      data+=row("Главная связь","→ H-"+pad(other(e,n).id,3));
+      data+=row("Поток Q, от узла",sign(e.Q*(e.a===n?1:-1),4)+" мкм³/с");
+      data+=row("Поток C",sign(e.j[0]*(e.a===n?1:-1),5)+" фмоль/с");
+    }
+    data+=row("Активность окисления",fmt(100*activity(c),2)+"% индекса");
+    text=status+". "+(n.local>.15?"Активен локальный стресс.":"Транспорт определяется текущим градиентом давления и концентраций.");
+  }else if(sel.kind==="air"){
+    const a=airAt(sel.x,sel.y);
+    title="Проба атмосферы";
+    sub=zone(c.i)+" · высота "+fmt(a.z)+" м";
+    data+=row("Температура",fmt(a.T,2)+" °C");
+    data+=row("Кислород O₂",fmt(m.oxy,4)+"%","#6ce6c6");
+    data+=row("Азот N₂",fmt(100*m.N2/m.dry,4)+"%");
+    data+=row("Аргон Ar",fmt(100*m.Ar/m.dry,4)+"%");
+    data+=row("Углекислый газ",fmt(m.co2,2)+" ppm","#73ccf6");
+    data+=row("Влажность RH",fmt(a.rh,2)+"%");
+    data+=row("Давление газа",fmt(a.p/1000,3)+" кПа");
+    data+=row("Давление водяного пара",fmt(a.e/1000,3)+" кПа");
+    data+=row("Парциальное pO₂",fmt(a.po,3)+" кПа");
+    data+=row("Плотность",fmt(a.rho,5)+" кг/м³");
+    data+=row("Молярная масса сух. газа",fmt(1000*m.md,3)+" г/моль");
+    data+=row("Поле, сценарная оценка",fmt(a.field,0)+" В/м");
+    data+=row("U относительно грунта",fmt(a.voltage/1000,2)+" кВ");
+    data+=row("Размах новой особи",fmt(m.insect*100,1)+" см");
+    text="Мембранный потенциал и эволюционный статус к воздуху не применяются. Электрическое поле задаётся грозовым фронтом, а не высокой долей O₂.";
+  }else if(sel.kind==="wood"){
+    title="Упавший ствол · "+pad(c.i+1);
+    sub=c.fire?"Активное горение":c.cool>0?"Послепожарное состояние":"Контакт с редуцентами";
+    data+=row("Органический C",fmt(fuel(c),3)+" кг/м²");
+    data+=row("Лабильная фракция",fmt(c.d,3)+" кг C/м²");
+    data+=row("Перидерма и кора",fmt(c.bark,3)+" кг C/м²");
+    data+=row("Гваяцильная G",fmt(c.g,4)+" кг C/м²",colors[0]);
+    data+=row("Сирингильная S",fmt(c.s,4)+" кг C/м²",colors[2]);
+    data+=row("Влажность M",fmt(c.water,2)+"%");
+    data+=row("Предел Mₑ",fmt(limit(),2)+"%");
+    const inv=inverseLimit(c);
+    data+=row("Минимальный O₂ для M",Number.isFinite(inv)&&inv<=35?fmt(inv,2)+"%":"Вне диапазона");
+    data+=row("Тепловая оценка",fmt(cost(c),3)+" МДж/кг");
+    data+=row("P при разряде",fmt(100*probability(c),1)+"%",available(c)?"#ffad7a":"#79d0c1");
+    data+=row("Скорость распада L",fmt(c.ligRate,4)+" кг C/м²/год");
+    data+=row("Грибная колонизация",fmt(100*c.cover,1)+"%");
+    data+=row("Активность ферментов",fmt(100*activity(c),2)+"% индекса");
+    data+=row("Мембранный потенциал","Не применим");
+    text=status+". Ствол представляет локальную партию древесного опада. Для измерения потенциала выбери живую гифу под ним.";
+  }else{
+    title="Торфяной горизонт · "+pad(c.i+1);
+    sub="Органический углерод и условия захоронения";
+    data+=row("Активный торф",fmt(peat(c),3)+" кг C/м²");
+    data+=row("Гумус",fmt(c.hum,3)+" кг C/м²");
+    data+=row("G в торфе",fmt(c.pg,4)+" кг C/м²");
+    data+=row("S в торфе",fmt(c.ps,4)+" кг C/м²");
+    data+=row("Пирогенный углерод",fmt(c.charC,4)+" кг C/м²");
+    data+=row("Насыщение водой",fmt(100*c.wet,1)+"%");
+    data+=row("Доступность кислорода",fmt(100*c.oxy,1)+"% индекса");
+    data+=row("Грибная биомасса",fmt(c.fung,4)+" кг C/м²");
+    data+=row("Захоронено",fmt(c.bur,4)+" кг C/м²","#edbe73");
+    data+=row("В т. ч. лигнин",fmt(c.bl,4)+" кг C/м²");
+    data+=row("Дыхание редуцентов",fmt(c.respRate,3)+" кг C/м²/год");
+    data+=row("Перспектива регенерации",fmt(c.spores*100,1)+"% индекса");
+    data+=row("Потенциал редокс","Не моделируется");
+    text=status+". Увеличение водонасыщения подавляет аэробный распад и способствует сохранению органики.";
+  }
+  $("selectionName").textContent=title;
+  $("selectionSub").textContent=sub;
+  $("probeData").innerHTML=data;
+  $("probeNote").textContent=text;
+}
+function drawScope(){
+  if(sel.kind!=="node")return;
+  const n=sel.n,c=$("scope"),ctx=c.getContext("2d");
+  const w=c.width,h=c.height;
+  ctx.fillStyle="#091319";ctx.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=28)line(ctx,x,0,x,h,"#162b34",1);
+  for(let y=10;y<h;y+=25)line(ctx,0,y,w,y,"#162b34",1);
+  const sy=v=>h-21-(v+120)*2.35;
+  ctx.font="15px monospace";ctx.fillStyle="#607d88";
+  ctx.fillText("−80",5,sy(-80));ctx.fillText("−112",5,sy(-112));
+  ctx.beginPath();
+  for(let i=0;i<=245;i++){
+    const t=m.t-5+5*i/245,y=sy(volts(n,t)),x=50+(w-56)*i/245;
+    if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+  }
+  ctx.strokeStyle=n.tag==="stress"||n.tag==="heat"?"#ff967a":"#76e6cb";
+  ctx.lineWidth=2.4;ctx.stroke();
+  $("scopeLabel").textContent="Vm "+fmt(volts(n,m.t),1)+" мВ · "+
+    (m.t-n.hit<4?fmt(n.hz,2)+" Гц":"покой")+" · окно 5 с";
+}
+function updateEvo(){
+  $("trialCount").textContent=m.trials+" вариантов";
+  $("classBar").innerHTML=m.pop.map((v,i)=>
+    `<i style="width:${v*100}%;background:${ec[i]}"></i>`).join("");
+  $("classes").innerHTML=m.pop.map((v,i)=>
+    `<div class="evo-class"><span style="color:${ec[i]}">● ${names[i]}</span><b>${fmt(v*100,2)}%</b></div>`).join("");
+  $("trials").innerHTML=Array.from({length:32},(_,i)=>{
+    const e=m.events[31-i];
+    return e?`<i title="${names[e.k]} · ${e.accepted?"закрепился":"отклонён"}" style="background:${ec[e.k]};opacity:${e.accepted?1:.18}"></i>`:"<i></i>";
+  }).join("");
+  $("evoStatus").textContent=m.p.mode==="none"?"Новые фенотипы отключены":
+    m.p.mode==="fixed"?"Задан активный набор ферментов":
+    m.p.mu===0?"Появление вариантов остановлено":
+    m.known[3]?"Обнаружена LiP-подобная активность":
+    m.known[2]?"Обнаружена MnP-подобная активность":
+    m.known[1]?"Протоактивность закрепилась":"Исходный фоновый распад";
+  $("evoData").innerHTML=
+    row("Закрепившиеся варианты",m.taken+" / "+m.trials)+
+    row("Углеродная цена поиска",fmt(m.carbonCost*1e6,2)+" мг C/м²")+
+    row("Доступный лигнин",fmt(m.o.lig,3)+" кг C/м²")+
+    row("Распад лигнина",fmt(m.o.decay,4)+" кг C/м²/год");
+}
+function drawChart(){
+  const c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;
+  const key=$("chartField").value,field=fields[key];
+  const now=snapshot(),a=m.hist.slice();
+  if(!a.length||a[a.length-1].t!==now.t)a.push(now);
+  else a[a.length-1]=now;
+  const b=baseline?baseline.rows:[];
+  let lo=Infinity,hi=-Infinity,tmax=max(1,m.t);
+  for(const data of [a,b]){
+    for(const s of data){
+      if(!Number.isFinite(s[key]))continue;
+      lo=min(lo,s[key]);hi=max(hi,s[key]);tmax=max(tmax,s.t);
+    }
+  }
+  if(!Number.isFinite(lo)){lo=0;hi=1}
+  const wiggle=max((hi-lo)*.13,abs(hi)*.0001,1e-6);
+  lo-=wiggle;hi+=wiggle;
+  const left=112,right=w-17,top=18,bottom=h-43;
+  const X=t=>left+t/tmax*(right-left);
+  const Y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+  ctx.clearRect(0,0,w,h);
+  ctx.font="17px monospace";
+  let prec=field[3];
+  if(hi-lo<.01)prec=max(prec,5);
+  if(hi-lo<.0001)prec=7;
+  for(let j=0;j<=4;j++){
+    const v=mix(lo,hi,j/4),y=Y(v);
+    line(ctx,left,y,right,y,"#253b43",1);
+    ctx.fillStyle="#829da7";ctx.textAlign="right";
+    ctx.fillText(fmt(v,prec),left-9,y+5);
+    const x=X(tmax*j/4);
+    line(ctx,x,top,x,bottom,"#1a2d35",1);
+    ctx.textAlign="center";
+    ctx.fillText(fmt(tmax*j/4,1),x,bottom+24);
+  }
+  function plot(data,col,dash){
+    if(!data.length)return;
+    ctx.beginPath();let started=false;
+    for(const s of data){
+      if(!Number.isFinite(s[key]))continue;
+      if(started)ctx.lineTo(X(s.t),Y(s[key]));
+      else{ctx.moveTo(X(s.t),Y(s[key]));started=true}
+    }
+    ctx.strokeStyle=col;ctx.lineWidth=dash?2:3;ctx.setLineDash(dash?[9,7]:[]);
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  plot(b,"#738c9d",true);plot(a,field[2],false);
+  ellipse(ctx,X(now.t),Y(now[key]),5.3,5.3,field[2]);
+  $("chartInfo").textContent=fmt(now[key],field[3])+" "+field[1]+" · горизонталь: индекс времени";
+  if(baseline){
+    let nearest=b[0];
+    for(const s of b)if(abs(s.t-m.t)<abs(nearest.t-m.t))nearest=s;
+    $("baseInfo").textContent="Пунктир: "+baseline.name+" · зерно "+baseline.seed+
+      (m.t<=b[b.length-1].t?" · Δ "+sign(now[key]-nearest[key],field[3]):" · эталон завершён");
+  }else $("baseInfo").textContent="Запомни прогон, затем измени условия и нажми «Повтор».";
+}
+function updateLog(){
+  if(lastLog===m.seq+"-"+$("filter").value)return;
+  lastLog=m.seq+"-"+$("filter").value;
+  const filter=$("filter").value,box=$("log"),pos=box.scrollTop;
+  const rows=m.logs.filter(e=>filter==="all"||filter===e.type);
+  box.innerHTML=rows.map(e=>{
+    const item=logTypes[e.type];
+    return `<div class="logline" data-serial="${e.serial}">
+      <span class="time">${fmt(e.t,2)} с</span>
+      <span class="type" style="color:${item[1]}">${item[0]}</span>
+      <span class="text">${e.text}</span>
+    </div>`;
+  }).join("")||'<div class="pad muted">В этой категории пока нет событий.</div>';
+  if(pos>30)box.scrollTop=pos;
+}
+function audit(){
+  const ok=Number.isFinite(m.errC)&&Number.isFinite(m.errF)&&
+    abs(m.errC)<1e-5&&abs(m.errF)<1e-6&&m.fluxError<1e-6&&
+    m.nodes.every(n=>n.a.every(v=>v>=0&&Number.isFinite(v))&&Number.isFinite(n.P));
+  $("auditState").textContent=ok?"Балансы в допуске":"Проверить расчёт";
+  $("auditState").style.color=ok?"#6ce6c6":"#ff8567";
+  $("audit").innerHTML=
+    row("Остаток глобального C",m.errC.toExponential(2)+" Гт")+
+    row("Остаток локального C",m.errF.toExponential(2)+" кг/м²")+
+    row("Невязка переноса C/N/P",m.fluxError.toExponential(2))+
+    row("Невязка гидравлики",m.pErr.toExponential(2))+
+    row("Итерации решателя",m.pcgit)+
+    row("Средний тургор",fmt(m.meanP,4)+" МПа")+
+    row("Активные вершины",m.tips)+
+    row("Независимые контуры",m.edges.length-m.nodes.length+1)+
+    row("Новые анастомозы",m.fusions)+
+    row("Поток захоронения",fmt(1000*m.B,3)+" Тг C/год")+
+    row("Выветривание",fmt(1000*m.sil,3)+" Тг C/год")+
+    row("Индекс оледенения",fmt(100*m.ice,2)+"%");
+}
+function refreshUI(){
+  $("clock").textContent=fmt(m.t*YR,1)+" лет леса · "+fmt(m.t*GEO/1000,2)+" тыс. лет климата";
+  $("netCount").textContent=m.edges.length+" связей · "+m.waves.length+" волн";
+  $("zoomLabel").textContent=fmt(camera.z,1)+"×";
+  $("pause").textContent=paused?"▶ Пуск":"Ⅱ Пауза";
+  $("live").textContent=paused?"ПАУЗА":"РАСЧЁТ АКТИВЕН";
+  $("live").classList.toggle("paused",paused);
+  updateMeters();updateInspector();updateEvo();drawChart();updateLog();audit();
+}
+
+// ── 9. Управление параметрами ─────────────────────────────────────
+const knobs=[
+  ["vol","Вулканический поток",0,.18,.001,3,"Гт C/год"],
+  ["rh","Влажность воздуха",15,100,1,0,"%"],
+  ["mu","Интенсивность мутаций",0,12,.1,1,"×"],
+  ["storm","Частота гроз",0,5,.1,1,"/ 24 инд."],
+  ["o2","Задать O₂",15,35,.1,1,"%"],
+  ["co2","Задать CO₂",150,1600,5,0,"ppm"],
+  ["wt","Глубина грунтовых вод",0,75,1,0,"см"],
+  ["sub","Тектоническое погружение",0,3,.05,2,"×"],
+  ["bugs","Активность детритофагов",0,3,.1,1,"×"],
+  ["syr","Доля S в новом лигнине",0,45,1,0,"%"]
+];
+function makeKnobs(){
+  knobs.forEach((v,i)=>{
+    const [key,label,lo,hi,step,p,unit]=v;
+    const target=i<7?$("knobs"):$("extended");
+    const div=document.createElement("div");
+    div.className="knob";
+    div.innerHTML=`<div class="top"><label for="k-${key}">${label}</label>
+      <output id="out-${key}"></output></div>
+      <input id="k-${key}" type="range" min="${lo}" max="${hi}" step="${step}">
+      <div class="ends"><span>${fmt(lo,p)}</span><span>${fmt(hi,p)}</span></div>`;
+    target.appendChild(div);
+    const input=$("k-"+key);
+    input.addEventListener("input",()=>{
+      const value=Number(input.value);
+      m.p[key]=value;
+      $("out-"+key).textContent=fmt(value,p)+" "+unit;
+      if(key==="o2"||key==="co2")imposeGas(key,value);
+      if(key==="storm"&&!value)m.fronts=[];
+      for(const c of m.cells)localWeather(c,1e-8);
+      stats();dirty=true;refreshUI();
+    });
+    input.addEventListener("change",()=>{
+      note("sys",label+": "+fmt(m.p[key],p)+" "+unit+".");
+      dirty=true;refreshUI();
+    });
+  });
+}
+function syncControls(){
+  $("seed").value=m.p.seed;
+  $("orbit").checked=m.p.orb;$("paper").checked=m.p.paper;
+  $("mode").value=m.p.mode;
+  for(const [key,label,lo,hi,step,p,unit] of knobs){
+    $("k-"+key).value=m.p[key];
+    $("out-"+key).textContent=fmt(m.p[key],p)+" "+unit;
+  }
+}
+function action(fn){
+  fn();pulses();stats();
+  dirty=true;refreshUI();
+}
+function selectAt(kind,i,x=cx(i),y=155,n=null){
+  i=clamp(i,0,N-1);
+  if(kind==="node"){
+    n=n&&!n.dead?n:closest(x,y<485?590:y);
+    sel={kind,n,i:n.cell,x:n.x,y:n.y};
+    m.pinned=n.id;
+  }else{
+    sel={kind,i,x:clamp(x,0,W),y:kind==="air"?clamp(y,0,ground(x)-2):y};
+    m.pinned=-1;
+  }
+  inspecting=true;$("inspectMode").classList.add("active");
+  dirty=true;updateInspector();
+}
+function targetNode(){
+  return sel.kind==="node"?sel.n:closest(cx(sel.i),520);
+}
+function moveSelection(d){
+  if(sel.kind==="node"){
+    const index=m.nodes.indexOf(sel.n);
+    const n=m.nodes[(index+d+m.nodes.length)%m.nodes.length];
+    selectAt("node",n.cell,n.x,n.y,n);
+  }else{
+    const i=(sel.i+d+N)%N;
+    selectAt(sel.kind,i,cx(i),sel.y);
+  }
+  if(camera.z>1)focusCamera();
+}
+function focusCamera(){
+  const p=selectedPoint();
+  camera.x=clamp(p.x-W/(2*camera.z),0,W-W/camera.z);
+  camera.y=clamp(p.y-H/(2*camera.z),0,H-H/camera.z);
+  world.style.touchAction=camera.z>1?"none":"pan-y";
+  $("zoomLabel").textContent=fmt(camera.z)+"×";
+  dirty=true;
+}
+function worldPoint(e){
+  const r=world.getBoundingClientRect();
+  return {
+    x:clamp(camera.x+(e.clientX-r.left)/r.width*W/camera.z,0,W),
+    y:clamp(camera.y+(e.clientY-r.top)/r.height*H/camera.z,0,H)
+  };
+}
+function hit(p){
+  const i=cellAt(p.x);
+  if(p.y<ground(p.x)+4)return {kind:"air",i,x:p.x,y:p.y};
+  if(p.y<386)return {kind:"wood",i,x:p.x,y:p.y};
+  if(p.y<487)return {kind:"peat",i,x:p.x,y:p.y};
+  const n=closest(p.x,p.y);
+  return {kind:"node",i:n.cell,x:n.x,y:n.y,n};
+}
+let drag=null;
+world.addEventListener("pointerdown",e=>{
+  drag={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y,moved:false};
+  if(camera.z>1)world.setPointerCapture(e.pointerId);
+});
+world.addEventListener("pointermove",e=>{
+  const rect=world.getBoundingClientRect();
+  if(drag&&camera.z>1){
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)>4)drag.moved=true;
+    if(drag.moved){
+      camera.x=clamp(drag.cx-dx*W/rect.width/camera.z,0,W-W/camera.z);
+      camera.y=clamp(drag.cy-dy*H/rect.height/camera.z,0,H-H/camera.z);
+      dirty=true;$("tooltip").style.display="none";return;
+    }
+  }
+  if(!inspecting||e.pointerType==="touch")return;
+  const h=hit(worldPoint(e)),c=m.cells[h.i];
+  let text="";
+  if(h.kind==="node")text="H-"+pad(h.n.id,3)+" · "+fmt(h.n.P/1e6,3)+" МПа";
+  if(h.kind==="air")text="Воздух · "+fmt(airAt(h.x,h.y).rho,4)+" кг/м³";
+  if(h.kind==="wood")text="Ствол "+pad(h.i+1)+" · M "+fmt(c.water)+"%";
+  if(h.kind==="peat")text="Торф · "+fmt(peat(c),2)+" кг C/м²";
+  const tip=$("tooltip");tip.textContent=text;tip.style.display="block";
+  tip.style.left=clamp(e.clientX-rect.left+13,3,max(3,rect.width-218))+"px";
+  tip.style.top=clamp(e.clientY-rect.top-37,3,max(3,rect.height-42))+"px";
+});
+world.addEventListener("pointerup",e=>{
+  if(drag&&!drag.moved&&inspecting){
+    const p=hit(worldPoint(e));selectAt(p.kind,p.i,p.x,p.y,p.n);
+  }
+  drag=null;
+});
+world.addEventListener("pointercancel",()=>drag=null);
+world.addEventListener("pointerleave",()=>{$("tooltip").style.display="none";if(camera.z===1)drag=null});
+$("plus").onclick=()=>{camera.z=min(4,camera.z*1.5);focusCamera()};
+$("minus").onclick=()=>{camera.z=max(1,camera.z/1.5);focusCamera()};
+$("home").onclick=()=>{camera={z:1,x:0,y:0};focusCamera()};
+$("inspectMode").onclick=()=>{
+  inspecting=!inspecting;$("inspectMode").classList.toggle("active",inspecting);
+  $("tooltip").style.display="none";dirty=true;
+};
+document.querySelectorAll("[data-kind]").forEach(b=>{
+  b.onclick=()=>{
+    selectAt(b.dataset.kind,sel.i,cx(sel.i),b.dataset.kind==="node"?585:158);
+    if(camera.z>1)focusCamera();
+  };
+});
+$("prev").onclick=()=>moveSelection(-1);
+$("next").onclick=()=>moveSelection(1);
+$("pause").onclick=()=>{paused=!paused;dirty=true;refreshUI()};
+$("step").onclick=()=>{
+  paused=true;for(let j=0;j<10;j++)tick();
+  dirty=true;refreshUI();
+};
+$("preset").onchange=()=>{
+  start({...defaults,...presets[$("preset").value],seed:Number($("seed").value)});
+};
+$("reset").onclick=()=>start({...m.p,seed:Number($("seed").value)});
+$("mode").onchange=()=>action(()=>{
+  m.p.mode=$("mode").value;setMode();
+  note("evo","Выбран режим: "+$("mode").selectedOptions[0].textContent+". Доступный углерод сохранён.");
+});
+$("paper").onchange=()=>action(()=>{
+  m.p.paper=$("paper").checked;
+  note("sys","Модель топлива: "+(m.p.paper?"целлюлозное модельное топливо.":"консервативная оценка подстилки."));
+});
+$("orbit").onchange=()=>action(()=>{
+  m.p.orb=$("orbit").checked;
+  if(!m.p.orb)m.orb=0;
+  note("air","Орбитальное воздействие "+(m.p.orb?"включено.":"отключено."));
+});
+$("bolt").onclick=()=>action(()=>strike(cx(sel.i),true));
+$("wood").onclick=()=>action(()=>fell(sel.i,true));
+$("stress").onclick=()=>action(()=>{
+  const n=targetNode();applyStress(n);selectAt("node",n.cell,n.x,n.y,n);
+});
+$("stimulus").onclick=()=>action(()=>{
+  const n=targetNode();excite(n,"food",1);
+  note("net","Стандартизованный локальный стимул H-"+pad(n.id,3)+".",n.cell,n);
+  selectAt("node",n.cell,n.x,n.y,n);
+});
+$("pulseCO").onclick=()=>action(()=>{
+  const amount=min(600,m.rock),before=m.co2;
+  m.rock-=amount;m.A+=amount;gas();
+  note("air","Вулканический импульс "+fmt(amount,0)+" Гт C: CO₂ "+fmt(before)+" → "+fmt(m.co2)+" ppm.");
+});
+for(const id of ["ch0","ch1","ch2","chS"])$(id).onchange=()=>dirty=true;
+$("filter").onchange=()=>{lastLog=-1;updateLog()};
+$("log").onclick=e=>{
+  const target=e.target.closest("[data-serial]");if(!target)return;
+  const event=m.logs.find(a=>a.serial===Number(target.dataset.serial));
+  if(!event)return;
+  const n=m.nodes.find(n=>n.id===event.id);
+  if(n&&event.type==="net")selectAt("node",n.cell,n.x,n.y,n);
+  else if(event.i>=0)selectAt(event.type==="air"?"air":event.type==="peat"?"peat":"wood",event.i);
+  else if(event.type==="air")selectAt("air",sel.i,cx(sel.i),130);
+  else if(event.type==="peat")selectAt("peat",sel.i);
+  if(camera.z>1)focusCamera();
+};
+$("chartField").onchange=drawChart;
+$("metrics").addEventListener("click",e=>{
+  const b=e.target.closest("[data-field]");
+  if(b){$("chartField").value=b.dataset.field;drawChart()}
+});
+$("metrics").addEventListener("keydown",e=>{
+  if(e.key==="Enter")e.target.click();
+});
+$("baseline").onclick=()=>{
+  const rows=m.hist.map(s=>({...s}));
+  if(rows[rows.length-1].t!==m.t)rows.push(snapshot());
+  baseline={rows,seed:m.p.seed,name:$("preset").selectedOptions[0].textContent};
+  note("sys","Сохранён эталонный прогон для сравнения на графике.");
+  drawChart();updateLog();
+};
+$("clearBase").onclick=()=>{baseline=null;drawChart()};
+let resumeAfterGuide=false;
+$("guideBtn").onclick=()=>{
+  resumeAfterGuide=!paused;paused=true;refreshUI();
+  $("guide").showModal();
+};
+$("closeGuide").onclick=()=>$("guide").close();
+$("guide").addEventListener("close",()=>{
+  if(resumeAfterGuide)paused=false;
+  dirty=true;refreshUI();
+});
+function download(content,mime,suffix,extension){
+  const blob=new Blob([content],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="Carbon_320Ma_"+suffix+"."+extension;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+$("saveBtn").onclick=()=>download(originalHTML,"text/html;charset=utf-8","laboratory","html");
+function csv(rows){
+  if(!rows.length)return "";
+  const keys=Object.keys(rows[0]);
+  const quote=v=>{
+    const text=typeof v==="number"?String(v).replace(".",","):String(v??"");
+    return '"'+text.replaceAll('"','""')+'"';
+  };
+  return "\ufeff"+keys.join(";")+"\r\n"+rows.map(r=>keys.map(k=>quote(r[k])).join(";")).join("\r\n");
+}
+$("export").onclick=()=>{
+  const arr=m.hist.slice();
+  if(arr[arr.length-1].t!==m.t)arr.push(snapshot());
+  download(csv(arr),"text/csv;charset=utf-8","measurements","csv");
+};
+$("exportLog").onclick=()=>download(csv(m.logs.slice().reverse()),"text/csv;charset=utf-8","events","csv");
+
+document.addEventListener("keydown",e=>{
+  if($("guide").open||["INPUT","SELECT","BUTTON"].includes(e.target.tagName))return;
+  if(e.code==="Space"){e.preventDefault();$("pause").click()}
+  if(e.key==="ArrowRight")$("next").click();
+  if(e.key==="ArrowLeft")$("prev").click();
+  if(e.key==="Escape")$("home").click();
+});
+window.addEventListener("resize",()=>{dirty=true;refreshUI()});
+
+// ── 10. Главный цикл: расчёт отделён от отрисовки ───────────────
+let lastTime=performance.now(),acc=0;
+function frame(time){
+  const elapsed=clamp((time-lastTime)/1000,0,.20);
+  lastTime=time;
+  if(!paused&&!document.hidden){
+    acc+=elapsed*Number($("speed").value);
+    let count=0;
+    while(acc>=DT&&count<84){
+      tick();acc-=DT;count++;
+    }
+    if(count>=84)acc=min(acc,DT);
+    if(count)dirty=true;
+  }
+  if(dirty){
+    render();drawScope();dirty=false;
+  }
+  if(time-lastUI>185){
+    refreshUI();lastUI=time;
+  }
+  requestAnimationFrame(frame);
+}
+document.addEventListener("visibilitychange",()=>{lastTime=performance.now();acc=0});
+
+// ── 11. Полевой разрез. Отдельные часы теплового опыта, общий шаг мира ──
+function createFieldLab(){
+  const D=id=>$("fl"+id), unit=x=>clamp(x,0,1), num=(x,d=1)=>Number(x).toFixed(d).replace('.',','),
+    tag=i=>String(i+1).padStart(2,'0'), pct=q=>num(100*unit(q),0)+'%', town=()=>sites[sel.i]||sites[0];
+  let owner=null,sites=[],fauna=[],clock=0,travel=1,links=true,serial=-1,nStrikes=0,
+      entries=[],eventId=0,measurements=[],sampleAt=0,lastSample=-1,watch=null,focusSite=-1,
+      page='land',showLife=true,showHeat=true,plain=true,freeze=null,overlay=null,brush=null,
+      soundOn=false,voiceOn=false,volume=.42,voiceToken=0,storyKey='',feedKey='',lastRead=-100;
+  const kind={
+    worm:['Почвенный червь','Червеобразные обитатели почвы','Здесь один силуэт представляет группу, а не современный вид дождевого червя. Во влажных порах он перемешивает опад. От жары уходит глубже.'],
+    arthro:['Артроплевра','Крупная многоножка','Между пластинами брони движутся пары ног. В опыте она дробит упавшие растительные остатки. Прямых доказательств именно такого рациона пока нет.'],
+    bristle:['Щетинохвостка','Бескрылое насекомое','Дробит мелкий опад. При приближении хищника прыгает или прячется в щели под камнем.'],
+    whip:['Телифон','Хищное паукообразное','Ищет мелких насекомых. Если добыча скрыта под камнем или ушла от жара, охота становится труднее.'],
+    wing:['Крылатое насекомое','Палеодиктиоптера · реконструкция','Держится возле крон, смещается от дыма и садится при сильном дожде. Доступность кислорода меняет активность, а не мгновенный размер тела.']
+  };
+  function pore(M){return clamp(.08+.0115*M,.04,.985)}
+  function homeDepth(q){return 1+.9*(1-q)-3*max(0,q-.83)}
+  function atDepth(b,z){const i=Math.floor(z);return b.base+b.h[i]+(b.h[i+1]-b.h[i])*(z-i)}
+  function ambient(i){
+    const x=cx(i),a=airAt(x,ground(x)-5),c=m.cells[i];
+    for(let v of [c.Tsoil,c.soilT,a.tempC,a.TC,a.Tc,a.temp,a.T,m.localT,m.Tlocal,m.temp]){
+      if(!Number.isFinite(v))continue;
+      if(v>190)v-=273.15;
+      if(v>=-15&&v<=44)return v;
+    }
+    return 24;
+  }
+  // Читаем наличие огня, а не многозначный индекс риска. Поджигать может только основное ядро.
+  function flame(c){
+    for(const key of ['burning','fire','flame','isBurning','fireLeft','fireTime','burnTime','burn','blaze','lit']){
+      let value=c[key];
+      if(value&&typeof value==='object')value=value.active??value.left??value.intensity??value.power;
+      if(typeof value==='boolean')return value;
+      if(Number.isFinite(value))return value>1e-6;
+    }
+    return null;
+  }
+  function charPool(c){return [c.charC,c.charcoal,c.char].find(Number.isFinite)}
+  function newSite(c,i){
+    const q=pore(c.water),z=homeDepth(q),base=ambient(i);
+    return {i,q,base,h:Array(10).fill(0),z,z0:z,body:base,still:base,work:0,fatigue:0,dose:0,fixedDose:0,
+      stone:false,fire:flame(c)===true,ash:charPool(c),hintEnd:-1,wet:0,dry:0,shock:0,hit:-50,flashed:false,
+      start:0,peak:base,peak3:base,deep:false,alarm:false,signal:'',sent:-60,
+      broken:0,contact:0,grazing:0,exchange:0,shelter:0,bioCount:0,action:null,news:null,trace:[],lastTemp:0};
+  }
+  function zeroTwin(b){
+    b.z0=b.z;b.still=b.body;b.dose=b.fixedDose=0;b.start=clock;
+    b.peak=b.base+b.h[1];b.peak3=b.base+b.h[3];
+  }
+  // Прогрев: dz=1 см, 120 тепловых секунд на секунду полевого опыта, число Фурье <= 0.42.
+  // h — превышение над местным фоном. Верх — эффективная граница, не температура пламени.
+  function heatStep(b,M,dt){
+    const h=b.h,q=b.q=clamp(b.q+dt*((pore(M)-b.q)/28-.014*b.q*h[0]/100),.035,.995);
+    const skin=b.fire?145*(1-.86*q)*(b.stone? .46:1):0;
+    h[0]+=(skin-h[0])*(1-Math.exp(-dt/(b.fire? .38:b.stone?1.35:.82)));
+    let r=(.17+.62*q)/(1.1e6+2.45e6*q)*120*dt/.0001;
+    const n=max(1,Math.ceil(r/.42));r/=n;
+    for(let k=0;k<n;k++){
+      let prev=h[0];
+      for(let j=1;j<9;j++){
+        const old=h[j];h[j]=old+r*(prev-2*old+h[j+1]);prev=old;
+      }
+    }
+    let aim=clamp(homeDepth(q)+.077*h[1],.56,7.8);
+    while(aim<7.55&&atDepth(b,aim)>max(33,b.base+3))aim+=.25;
+    b.z+=clamp(aim-b.z,-.16*travel*dt,.46*travel*dt);
+    b.body=atDepth(b,b.z);b.still=atDepth(b,b.z0);
+    const load=max(0,b.body-36)*dt*2;
+    b.dose+=load;b.fixedDose+=max(0,b.still-36)*dt*2;
+    b.fatigue=b.fatigue*Math.exp(-dt/39)+load;
+    b.work=4*q*(1-q)*Math.exp(-Math.pow((b.body-25)/13,2)-b.fatigue/96-.23*max(0,b.z-1.6))*(b.shock>0? .12:1);
+    b.peak=max(b.peak,b.base+h[1]);b.peak3=max(b.peak3,b.base+h[3]);
+  }
+  function record(b,title,text,manual=false,send=false){
+    const e={id:++eventId,t:clock,i:b.i,title,text,manual};
+    if(manual)b.action=e;else b.news=e;
+    entries.unshift(e);if(entries.length>64)entries.pop();
+    if(send)note('peat',title+' · '+tag(b.i)+'. '+text,b.i);
+    if(manual){lastRead=performance.now();speak(title+'. '+text)}
+    else if(b.i===sel.i&&send&&voiceOn&&!paused&&performance.now()-lastRead>6500){lastRead=performance.now();speak(text,false)}
+    return e;
+  }
+  function realFire(b){
+    const c=m.cells[b.i],now=flame(c),ash=charPool(c);
+    if(now===null&&Number.isFinite(ash)&&ash>b.ash+1e-7)b.hintEnd=clock+.22;
+    b.ash=ash;return now===null?clock<b.hintEnd:now;
+  }
+  function fireEdge(b,manual=false){
+    const active=realFire(b);if(active===b.fire)return;
+    b.fire=active;
+    if(active){
+      if(clock-b.hit>.8)zeroTwin(b);
+      if(!manual)record(b,clock-b.hit<.8?'Зажигание':'Огонь на участке','Горит подстилка. Сначала нагреется верхний сантиметр, глубже максимум наступит позже.');
+      cue('ignite',b.i);
+    }else record(b,'Пламя погасло','Приток тепла от огня прекратился. На глубине почва ещё может нагреваться.');
+  }
+  function rumble(b,manual){
+    if(!manual&&clock-b.hit<.12)return;
+    b.hit=clock;b.flashed=true;zeroTwin(b);
+    for(const s of sites)if(Math.abs(s.i-b.i)<=1)s.shock=max(s.shock,s===b? .95:.32);
+    cue('thunder',b.i);
+    if(!manual)record(b,'Молния',realFire(b)?'После удара участок горит. Сравни нагрев на трёх глубинах.':'Грунт испытал короткое сотрясение. Нагрев начнётся, только если появится огонь.');
+  }
+  function latestSerial(){const a=m.logs||[];return a.length?max(Number(a[0].serial)||0,Number(a[a.length-1].serial)||0):0}
+  function readStorm(skip=-1){
+    const newest=latestSerial();let heard=false;
+    if(newest>serial){
+      const events=m.logs.filter(e=>e.serial>serial).sort((a,b)=>a.serial-b.serial);serial=newest;
+      for(const e of events){
+        const b=sites[e.i],text=String(e.text??e.msg??e.message??'');if(!b)continue;
+        if(flame(m.cells[e.i])===null&&e.type==='fire'){
+          if(/погас|потух|угас|прекратил/i.test(text))b.hintEnd=-1;
+          else if(/загорел|вспыхнул|воспламенил|огонь переш|начался пожар/i.test(text)&&!/(не |риск|вероят)/i.test(text))b.hintEnd=clock+.5;
+        }
+        if(e.type!=='peat'&&/молни[яиейю]|удар гроз|грозовой разряд/i.test(text)&&!/(частот|ожида|отключ|вероят)/i.test(text)){
+          heard=true;if(e.i!==skip)rumble(b,false);
+        }
+      }
+    }
+    if(Number.isFinite(m.strikes)){
+      if(m.strikes>nStrikes&&!heard&&skip<0)cue('thunder',null);
+      nStrikes=m.strikes;
+    }
+  }
+  function shallow(i){
+    let best=null;for(const n of m.nodes)if(!n.dead&&n.cell===i&&(!best||n.y<best.y))best=n;
+    return best;
+  }
+  function wormState(b){
+    if(b.shock>.05)return 'замер от толчка';
+    if(b.body>36)return 'перегрев';
+    if(!travel&&b.h[1]>3)return 'движение отключено';
+    if(b.z>homeDepth(b.q)+.45)return b.h[1]>4||b.h[3]>5?'в глубине':'возвращается';
+    if(b.q>.87)return 'мало воздуха в порах';
+    if(b.q<.18)return 'не хватает влаги';
+    if(b.fatigue>12)return 'восстанавливается';
+    return b.work>.32?'перемешивает опад':'низкая активность';
+  }
+  // Метка доли измельчённого опада не создаёт второго запаса углерода.
+  // Она меняет скорость обмена влагой и моменты контакта с уже существующей грибницей.
+  function couple(b,dt){
+    const c=m.cells[b.i],p=max(0,peat(c)),access=p/(.5+p);
+    const mix=links?(.013*b.work+b.grazing)*(1-b.broken)*access*(b.fire?0:1):0;
+    b.broken=unit(b.broken+dt*(mix-(.009+(b.fire? .68:0))*b.broken));
+    b.exchange=0;
+    if(links&&!b.fire&&b.broken>.0001){
+      const target=max(0,(b.q-.08)/.0115);
+      b.exchange=(target-c.water)*(1-Math.exp(-.032*b.broken*dt));
+      c.water+=b.exchange;
+    }
+    b.contact=b.fire?0:min(.32,b.contact+dt*mix);
+    if(!b.deep&&b.z>homeDepth(b.q)+.85){
+      b.deep=true;record(b,'Червь ушёл глубже','На глубине '+num(b.z)+' см сейчас '+num(b.body)+' °C. Верхний сантиметр прогрелся до '+num(b.base+b.h[1])+' °C.',false,true);
+    }else if(b.deep&&b.z<homeDepth(b.q)+.28){
+      b.deep=false;record(b,'Возврат к опаду','Червь вернулся в верхний слой. Перемешивание зависит также от влаги и накопленного перегрева.',false,true);
+    }
+    if(b.h[3]<3&&b.base+b.h[3]<33)b.alarm=false;
+    if(!b.alarm&&b.h[3]>2&&b.base+b.h[3]>=38){
+      b.alarm=true;const n=shallow(b.i);
+      if(n){
+        applyStress(n);b.signal='Тепловой стресс · H-'+pad(n.id,3);b.sent=clock;
+        record(b,'Прогрев достиг гиф','На глубине 3 см достигнут условный порог 38 °C. Ближайший верхний узел получил стрессовый стимул.',false,true);
+      }
+    }else if(links&&b.contact>=.30&&!b.fire&&!b.alarm&&clock-b.sent>22){
+      const n=shallow(b.i);
+      if(n){
+        excite(n,'food',.55);b.sent=clock;b.contact=0;b.signal='Контакт с опадом · H-'+pad(n.id,3);
+        record(b,'Контакт с опадом','Животные раздробили часть опада. Гифе передан пищевой стимул. Дополнительный углерод не добавлялся.');
+      }
+    }
+  }
+  return {};
+}
+
+// Полевая станция. Один наблюдаемый мир m; у животных нет собственного таймера.
+function carbonFieldStation(sourceHTML){
+  const world=document.getElementById('world'),stage=document.getElementById('stage');
+  if(!world||!stage||!m||!m.cells||!m.cells.length)throw Error('Нет активного разреза леса');
+  const W=1200,H=736,max=Math.max,min=Math.min,clamp=(x,a,b)=>max(a,min(b,x)),unit=x=>clamp(x,0,1);
+  const num=(x,n=1)=>Number.isFinite(x)?x.toFixed(n).replace('.',','):'—',pad=(x,n=2)=>String(x).padStart(n,'0');
+  const el=id=>document.getElementById('cf4-'+id),now=()=>performance.now();
+  const kind={
+    arthro:['Артроплевра','Крупный детритофаг','#e4a26a','Многоножка из карбона. Питание опадом здесь — гипотеза, а не установленный рацион этого рода.'],
+    bristle:['Щетинохвостка','Мелкий детритофаг','#d6eaa9','Кормится среди растительных остатков. Спасается прыжком или прячется под прохладным камнем.'],
+    whip:['Телифон','Наземный хищник','#b5a1e6','Ищет мелких беспозвоночных. После удачной охоты отдыхает, а на участке остаётся меньше измельчителей.'],
+    wing:['Крылатое насекомое','Обитатель кроны','#80d9ee','На скорость влияет модельная доступность кислорода. При дожде опускается ниже, от огня уходит вверх.'],
+    worm:['Почвенный червь','Модельный детритофаг','#f4a99c','Собирательный почвенный организм, не реконструкция современного дождевого червя. Глубина и активность зависят от нагрева и влаги.']
+  };
+  let owner=null,clock=0,lastRead=-10000,watch=null,focusSite=0,serial=0,nStrikes=0,sites=[],fauna=[],entries=[],measurements=[],waves=[];
+  let sampleAt=0,lastSample=-1,dirty=true,links=true,travel=1,lastMotion=-1e6,headline=null,view=null,sound=null,paint=null;
+  let fieldOn=true,soilOn=true,pausedByTab=false,updating=false,hitNumber=0;
+  const cellAt=x=>clamp(Math.floor(x*sites.length/W),0,sites.length-1),cx=i=>(i+.5)*W/sites.length;
+  const ground=x=>309+3.2*Math.sin(.018*x+.8)+1.6*Math.sin(.043*x);
+  const peat=c=>['d','bark','g','s'].reduce((s,k)=>s+(Number.isFinite(c[k])?max(0,c[k]):0),0);
+  const water=c=>Number.isFinite(c.water)?max(0,c.water):0;
+  const pore=M=>clamp(.08+.0115*M,.04,.985),homeDepth=q=>1+.9*(1-q)-3*max(0,q-.83);
+  const timeOf=()=>Number.isFinite(m.t)?m.t:0;
+  const selected=()=>watch&&watch.k==='worm'?worms(sites[watch.no-1]):watch;
+  const here=()=>sites[watch?(watch.k==='worm'?watch.no-1:watch.i):focusSite]||sites[0];
+  const cue=(k,i)=>{if(sound)sound.cue(k,i)};
+  function choose(i,a=null){
+    focusSite=clamp(i,0,sites.length-1);watch=a;dirty=true;
+    if(view)view.changed();
+  }
+  function ambient(i){
+    const c=m.cells[i];
+    for(const t of [c.soilT,c.soilTemp,m.temp,m.T,m.o&&m.o.temp,c.temp,c.T]){
+      if(!Number.isFinite(t))continue;
+      if(t>=-25&&t<=58)return t;if(t>=248.15&&t<=331.15)return t-273.15;
+    }
+    return 24;
+  }
+  function fireOf(c){
+    const f=c.fire??c.burning??c.flame;
+    return f===true||Number.isFinite(f)&&f>1e-9||!!(f&&typeof f==='object'&&(f.active||f.power>0||f.t>0));
+  }
+  function newSite(c,i){
+    const q=pore(water(c)),z=homeDepth(q),base=ambient(i),fire=fireOf(c);
+    return {i,base,q,z,z0:z,h:new Float64Array(10),body:base,still:base,dose:0,fixedDose:0,fatigue:0,work:0,peak:base,peak0:base,peak3:base,
+      fire,ignited:fire?0:-Infinity,out:-Infinity,hit:-Infinity,hitWet:0,hitLit:false,shock:0,wet:0,dry:0,stone:false,deep:false,alarm:false,
+      bioCount:0,shelter:0,grazing:0,broken:0,contact:0,exchange:0,lastTemp:0,signal:'Стимулов пока нет',sent:-Infinity,trace:[],notes:[]};
+  }
+  function record(b,title,why,direct=false,major=false){
+    const e={id:++serial,i:b.i,t:clock,title,why,direct,major};
+    b.notes.unshift(e);if(b.notes.length>12)b.notes.pop();entries.unshift(e);if(entries.length>140)entries.pop();
+    if(major||direct)headline=e;
+    if(sound&&(direct||major&&b===here()))sound.tell(e);
+    dirty=true;return e;
+  }
+  function wormState(b){
+    if(b.shock>0)return 'замер после толчка';
+    if(b.body>36)return 'перегрев';
+    if(b.z>homeDepth(b.q)+.55)return 'в глубоком слое';
+    if(b.q<.18)return 'мало влаги';if(b.q>.86)return 'поры заполнены водой';
+    if(b.fatigue>28)return 'восстанавливается';return b.work>.35?'перемешивает опад':'малая активность';
+  }
+  function atDepth(b,z){const i=Math.floor(z);return b.base+b.h[i]+(b.h[i+1]-b.h[i])*(z-i)}
+  // Тепловой модуль v3: 1 см / слой, 120 с теплового времени на секунду модели.
+  function heatStep(b,M,dt){
+    const h=b.h,q=b.q=clamp(b.q+dt*((pore(M)-b.q)/28-.014*b.q*h[0]/100),.035,.995);
+    const skin=b.fire?145*(1-.86*q)*(b.stone? .46:1):0;
+    h[0]+=(skin-h[0])*(1-Math.exp(-dt/(b.fire? .38:b.stone?1.35:.82)));
+    const alpha=(.17+.62*q)/(1.1e6+2.45e6*q),ratio=alpha*120*dt/.0001,n=max(1,Math.ceil(ratio/.42)),r=ratio/n;
+    for(let k=0;k<n;k++){
+      let prev=h[0];
+      for(let j=1;j<9;j++){const old=h[j];h[j]=old+r*(prev-2*old+h[j+1]);prev=old}
+    }
+    let aim=clamp(homeDepth(q)+.077*h[1],.56,7.8);
+    while(aim<7.55&&atDepth(b,aim)>max(33,b.base+3))aim+=.25;
+    b.z+=clamp(aim-b.z,-.16*travel*dt,.46*travel*dt);
+    b.body=atDepth(b,b.z);b.still=atDepth(b,b.z0);
+    const load=max(0,b.body-36)*dt*2;
+    b.dose+=load;b.fixedDose+=max(0,b.still-36)*dt*2;
+    b.fatigue=b.fatigue*Math.exp(-dt/39)+load;
+    b.work=4*q*(1-q)*Math.exp(-Math.pow((b.body-25)/13,2)-b.fatigue/96-.23*max(0,b.z-1.6))*(b.shock>0? .12:1);
+    b.peak=max(b.peak,b.body);b.peak0=max(b.peak0,b.still);b.peak3=max(b.peak3,b.base+h[3]);
+  }
+  function fireEdge(b){
+    const on=fireOf(m.cells[b.i]);if(on===b.fire)return;
+    b.fire=on;
+    if(on){
+      b.ignited=clock;b.contact=0;
+      if(clock-b.hit<.3)b.hitLit=true;
+      record(b,'Опад загорелся','Горит поверхность. На глубине 3 см пока '+num(b.base+b.h[3])+' °C. Тепло передаётся вниз не сразу.',false,clock-b.hit>.3);
+    }else{
+      b.out=clock;
+      record(b,'Пламя погасло','Поверхность остывает. Ниже тепло ещё может нарастать. Сравните кривые на 1 и 3 см.',false,true);
+    }
+  }
+  function impact(x,manual){
+    hitNumber++;nStrikes=m.strikes||0;
+    if(!Number.isFinite(x)){
+      cue('thunder',-1);return;
+    }
+    const b=sites[cellAt(x)],c=m.cells[b.i],lit=fireOf(c),was=b.fire;
+    b.hit=clock;b.hitWet=water(c);b.hitLit=lit;b.shock=1;
+    for(const j of [b.i-1,b.i+1])if(sites[j])sites[j].shock=max(sites[j].shock,.28);
+    heatStep(b,water(c),0);cue('thunder',b.i);
+    fireEdge(b);
+    const text=was&&lit?'Удар пришёлся в уже горящий опад.':lit?'Опад загорелся. Проверьте, когда тепло дойдёт до червя.':'Воспламенения нет. Почва не получает тепла от этого удара. Червь лишь ненадолго снижает активность.';
+    record(b,lit?'Молния · есть огонь':'Молния · без пожара',text+' Влажность топлива '+num(b.hitWet,0)+'% от сухой массы.',manual,true);
+  }
+  function readStorm(){
+    const count=m.strikes||0;if(count===nStrikes)return;
+    if(count>nStrikes){
+      const x=[m.bolt?.x,m.lightning?.x,m.flash?.x,m.strikeX].find(Number.isFinite);
+      impact(x,false);
+    }
+    nStrikes=count;
+  }
+  function relay(b,stress){
+    let node=null,best=Infinity;
+    for(const n of m.nodes||[]){
+      if(n.dead||!Number.isFinite(n.x)||!Number.isFinite(n.y)||cellAt(n.x)!==b.i)continue;
+      const score=n.y+.22*Math.abs(n.x-cx(b.i));if(score<best){node=n;best=score}
+    }
+    const what=stress?'Нагрев':'Пища';
+    b.sent=clock;
+    if(!node){b.signal=what+' · нет гиф под участком';return 'Под участком пока нет узла грибницы.'}
+    const tag='H-'+pad(node.id,3);let sent=false;
+    if(typeof excite==='function'){
+      try{excite(node,stress?'stress':'food',stress? .88:.55);sent=true}catch(error){console.warn('CARBON · стимул',error)}
+    }
+    b.signal=what+' · '+tag+(sent?'':' · индикатор');
+    waves.push({t:clock,x:node.x,y:node.y,stress});if(waves.length>40)waves.shift();
+    if(b===here())cue('signal',b.i);
+    return sent?'Стимул передан верхнему узлу '+tag+'.':'Отмечен ближайший узел '+tag+'; показан только индикатор.';
+  }
+  // Дробление меняет доступность, а не массу C. Обмен влагой — локальная модель двух резервуаров.
+  function couple(b,dt){
+    const c=m.cells[b.i],food=peat(c);
+    const mix=!b.fire&&food>1e-9?.008*b.work+b.grazing:0;
+    b.broken=unit(b.broken+dt*(mix*(1-b.broken)-b.broken*(b.fire? .22:.004)));
+    b.exchange=0;
+    if(links&&!b.fire&&b.broken>1e-4&&Number.isFinite(c.water)){
+      const target=max(0,(b.q-.08)/.0115);
+      b.exchange=(target-c.water)*(1-Math.exp(-.032*b.broken*dt));
+      c.water+=b.exchange;b.q=clamp(b.q-.0115*b.exchange,.035,.995);
+    }
+    b.contact=b.fire||!links?0:min(.32,b.contact+dt*mix);
+    if(!b.deep&&b.z>homeDepth(b.q)+.85){
+      b.deep=true;record(b,'Червь ушёл глубже','Верхний сантиметр: '+num(b.base+b.h[1])+' °C. На глубине '+num(b.z)+' см сейчас '+num(b.body)+' °C. Так меньше перегрев, но и меньше работы у поверхности.',false,true);
+    }else if(b.deep&&b.z<homeDepth(b.q)+.28){
+      b.deep=false;record(b,'Возврат к опаду','Червь снова у поверхности. После перегрева активность восстанавливается постепенно.',false,true);
+    }
+    if(b.h[3]<3&&b.base+b.h[3]<33)b.alarm=false;
+    if(!b.alarm&&b.h[3]>2&&b.base+b.h[3]>=38){
+      b.alarm=true;record(b,'Тепло достигло слоя гиф','На глубине 3 см пройден условный порог 38 °C. '+relay(b,true),false,true);
+    }else if(links&&b.contact>=.30&&!b.fire&&!b.alarm&&clock-b.sent>22){
+      b.contact=0;record(b,'Измельчён опад','Мелкие частицы доступнее грибнице. '+relay(b,false)+' Масса углерода не увеличилась.');
+    }
+  }
+  // ── Обитатели. Собственный генератор нужен только для расселения. Наблюдение не меняет ход опыта.
+  function oxygen(){
+    let o=[m.oxy,m.o2,m.O2,m.p.o2].find(v=>Number.isFinite(v)&&v>0&&v<=100);
+    return o===undefined?null:o<=1?100*o:o;
+  }
+  function rainAt(b){
+    const r=m.cells[b.i].rain??m.rain;
+    return max(unit(b.wet),r===true?1:Number.isFinite(r)?unit(r):0);
+  }
+  function seedLife(){
+    let seed=((Number(m.p.seed)||1)^0x4a1925)>>>0;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+    fauna=[];
+    for(const [k,count] of [['arthro',3],['bristle',10],['whip',2],['wing',5]]){
+      for(let j=0;j<count;j++){
+        const x=clamp((j+.22+.56*random())*W/count,44,W-44),i=cellAt(x);
+        fauna.push({k,no:j+1,x,y:ground(x),i,dir:random()<.5?-1:1,phase:random()*Math.PI*2,
+          alive:true,walk:random()*8,v:0,stress:0,jump:0,rest:k==='whip'?5+8*random():random()*2,
+          hidden:false,state:'наблюдение',heat:0,dist:0,kills:0,reason:'',lastRun:-90});
+      }
+    }
+  }
+  function nearestOther(a,k,range){
+    let result=null;
+    for(const f of fauna){
+      if(!f.alive||f.k!==k||f.hidden)continue;
+      const d=Math.abs(f.x-a.x);if(d<range){range=d;result=f}
+    }
+    return result;
+  }
+  function comfort(b){
+    if(!b)return -1e4;
+    return -5*Number(b.fire)-.04*b.h[0]-.38*b.shock+1.4*b.q*(1-b.q)+.22*Number(b.stone)+.06*min(2,peat(m.cells[b.i]));
+  }
+  function flee(a,b){
+    const left=comfort(sites[b.i-1]),right=comfort(sites[b.i+1]);
+    if(Math.abs(left-right)>.04)a.dir=left>right?-1:1;
+    else if(a.x<50||a.x>W-50)a.dir=a.x<50?1:-1;
+  }
+  function forage(a,b,amt){
+    if(b.fire||b.shock>.1)return;
+    b.grazing+=amt*(1-a.stress)*4*b.q*(1-b.q);
+  }
+  function moveLife(dt){
+    const flight=clamp(Math.sqrt((oxygen()??28)/28*(m.press>40000&&m.press<160000?m.press/101325:1)),.55,1.28);
+    for(const b of sites){b.bioCount=0;b.grazing=0;b.shelter=0}
+    for(const a of fauna){
+      if(!a.alive)continue;
+      const b=sites[cellAt(a.x)],k=a.k,wing=k==='wing',jump=k==='bristle',hunt=k==='whip';
+      const interrupted=b.fire||b.h[0]>22||b.shock>.1;
+      a.heat=unit((b.h[0]+(b.fire?22:0))/95);
+      a.stress=unit(a.stress+dt*((a.heat+.34*b.shock)*(1-a.stress)-.21*a.stress));
+      a.jump=max(0,a.jump-dt);a.rest=max(0,a.rest-dt);
+      const danger=jump?nearestOther(a,'whip',38):null;
+      a.hidden=!!(jump&&b.stone&&(danger||interrupted)&&b.h[1]<23);
+      let speed=0;
+      if(a.hidden){a.state='под камнем';b.shelter++;a.jump=0}
+      else if(interrupted){
+        flee(a,b);speed=wing?76:jump?43:hunt?30:18;
+        a.state=b.fire||b.h[0]>22?(wing?'уходит от дыма':'избегает жара'):'испугано толчком';
+        if(jump&&a.rest<=0){a.jump=.52;a.rest=1.3}
+        if(clock-a.lastRun>10&&b.fire){
+          a.lastRun=clock;record(b,kind[k][0]+' · побег',wing?'Насекомое сместилось от очага к более прохладной кроне.':'Животное меняет направление и ищет менее нагретый соседний участок.');
+        }
+      }else if(wing){
+        const wet=rainAt(b)>.32;
+        speed=wet?1.4:flight*(22+13*Math.sin(.7*clock+a.phase));a.state=wet?'пережидает дождь':'летит у кроны';
+      }else if(hunt){
+        const food=a.rest<=0?nearestOther(a,'bristle',190):null;
+        if(food){
+          const gap=food.x-a.x;a.dir=gap>=0?1:-1;speed=24;a.state='преследует добычу';
+          if(Math.abs(gap)<9&&!food.jump&&!food.hidden&&dt>0){
+            food.alive=false;food.reason='поймал телифон';food.state='добыча хищника';a.kills++;a.rest=27+3*a.no;
+            a.state='после охоты';speed=0;cue('rustle',b.i);
+            record(b,'Охота','Телифон поймал щетинохвостку. На участке стало на одного измельчителя опада меньше.',false,true);
+          }
+        }else{speed=a.rest>0?2:9;a.state=a.rest>0?'отдыхает':'ищет насекомых'}
+      }else if(jump&&danger&&Math.abs(danger.x-a.x)<23&&danger.rest<=0){
+        a.dir=a.x<danger.x?-1:1;
+        if(a.rest<=0){a.jump=.52;a.rest=2.3}
+        speed=a.jump>0?44:10;a.state=a.jump>0?'прыжок от хищника':'убегает';
+      }else{
+        const eat=peat(m.cells[b.i])>0&&Math.sin(clock*(jump? .85:.38)+a.phase)>-.35;
+        speed=jump?(a.jump>0?36:eat?2:12):eat?2.8:7.5;
+        a.state=eat?'дробит опад':'ищет растительные остатки';
+        if(eat)forage(a,b,jump? .009:.026);
+        else if(Math.sin(a.phase+clock*.9)>.95)flee(a,b);
+      }
+      const edge=wing?23:jump?12:hunt?32:41;
+      if(a.x<edge+1)a.dir=1;if(a.x>W-edge-1)a.dir=-1;
+      a.v=speed*(1-.28*a.stress);a.walk+=a.v*dt*.36;
+      a.x=clamp(a.x+a.dir*a.v*dt,edge,W-edge);a.i=cellAt(a.x);
+      const y=ground(a.x);
+      if(wing){
+        const alt=rainAt(b)>.32&&!interrupted?26:interrupted?172:96+38*Math.sin(a.phase+clock*.65);
+        const dest=max(44,y-alt+7*Math.sin(clock*2+a.phase));a.y=dt?a.y+(dest-a.y)*(1-Math.exp(-dt*2.9)):dest;
+      }else a.y=jump?y+8+10*Math.sin(a.phase)-(a.jump>0?22*Math.sin(Math.PI*a.jump/.52):0):hunt?y+24:y-7;
+    }
+    for(const a of fauna)if(a.alive)sites[a.i].bioCount++;
+  }
+  function worms(b){return {k:'worm',no:b.i+1,i:b.i,x:cx(b.i),y:392+10*b.z,alive:true,state:wormState(b)}}
+  function measure(b){
+    const c=m.cells[b.i];
+    return {time_model_s:+clock.toFixed(3),site:b.i+1,seed:m.p.seed,O2_pct:oxygen(),CO2_ppm:m.co2,fire:+b.fire,
+      fuel_water_dry_pct:water(c),pore_index:b.q,stone:+b.stone,soil1_C:b.base+b.h[1],soil3_C:b.base+b.h[3],soil6_C:b.base+b.h[6],
+      worm_cm:b.z,worm_C:b.body,control_cm:b.z0,control_C:b.still,dose_C_min:b.dose,control_dose_C_min:b.fixedDose,
+      activity_index:b.work,fragmented_fraction:b.broken,animal_coupling:+links,mobility:travel,animals_here:b.bioCount,animals_visible:Math.max(0,b.bioCount-b.shelter),sheltered:b.shelter,litter_kgC_m2:peat(c),shock_s:b.shock,peak_worm_C:b.peak,peak_control_C:b.peak0};
+  }
+  function sample(force=false){
+    if(!force&&clock+.00001<sampleAt)return;
+    if(force&&Math.abs(lastSample-clock)<1e-7){measurements.pop();for(const b of sites)b.trace.pop()}
+    const rows=sites.map(measure);measurements.push(rows);if(measurements.length>480)measurements.shift();
+    sites.forEach((b,i)=>{
+      const row=rows[i];b.trace.push([clock,row.soil1_C,row.soil3_C,row.soil6_C,b.body,b.still]);if(b.trace.length>144)b.trace.shift();
+    });
+    lastSample=clock;sampleAt=clock+.5;
+  }
+  function resetField(){
+    owner=m;clock=timeOf();lastRead=-10000;serial=0;nStrikes=m.strikes||0;
+    measurements=[];entries=[];waves=[];sampleAt=clock;lastSample=-1;headline=null;
+    sites=m.cells.map(newSite);focusSite=min(5,sites.length-1);watch={k:'worm',no:focusSite+1};seedLife();
+    for(const b of sites)heatStep(b,water(m.cells[b.i]),0);
+    moveLife(0);sample(true);dirty=true;
+    if(sound)sound.reset();if(view)view.reset();
+  }
+  function afterTick(dt){
+    if(owner!==m||sites.length!==m.cells.length)resetField();
+    clock+=dt;readStorm();
+    for(const b of sites){
+      fireEdge(b);
+      b.wet=max(0,b.wet-dt);b.dry=max(0,b.dry-dt);b.shock=max(0,b.shock-dt);
+      if(clock-b.lastTemp>=2&&!b.fire){b.lastTemp=clock;b.base+=.055*(ambient(b.i)-b.base)}
+      heatStep(b,water(m.cells[b.i]),dt);
+    }
+    moveLife(dt);
+    for(const b of sites)couple(b,dt);
+    sample();
+  }
+  function sync(){
+    if(updating||!m||!m.cells||!m.cells.length)return;
+    updating=true;
+    try{
+      const t=timeOf();
+      if(owner!==m||sites.length!==m.cells.length||t<clock-1e-6){resetField();return}
+      const delta=t-clock;
+      if(delta>1e-8){
+        lastMotion=now();
+        const n=max(1,Math.ceil(delta/.05-1e-8));
+        for(let i=0;i<n;i++)afterTick(delta/n);
+        clock=t;
+      }else{readStorm();for(const b of sites)fireEdge(b)}
+    }finally{updating=false}
+  }
+  const nativeStrike=typeof strike==='function'?strike:null;
+  let manualStrike=false;
+  function requestStrike(b){
+    if(!nativeStrike){record(b,'Источник разряда недоступен','Используйте кнопку разряда на основной панели.',true);return}
+    const prior=hitNumber;
+    manualStrike=true;
+    try{strike(m,cx(b.i),true)}finally{manualStrike=false}
+    if(prior===hitNumber)impact(cx(b.i),true);
+  }
+  function bindCore(){
+    // Перехват только штатного события, не второй генератор молний.
+    if(nativeStrike){
+      try{
+        strike=function(state,x,...rest){
+          const result=nativeStrike.call(this,state,x,...rest);
+          if(state===m&&owner===m)impact(x,manualStrike);
+          return result;
+        };
+      }catch(_){/* неизменяемая функция: счётчик m.strikes и ручной вызов */}
+    }
+    const withField=fn=>function(...args){const r=fn.apply(this,args);sync();return r};
+    try{
+      if(typeof tick==='function')tick=withField(tick);
+      else if(typeof step==='function')step=withField(step);
+      else if(typeof advance==='function')advance=withField(advance);
+    }catch(_){/* для неизменяемых функций синхронизация идёт по m.t в кадре */}
+  }
+  function intervene(action){
+    sync();const b=here(),c=m.cells[b.i];choose(b.i,worms(b));
+    if(action==='strike')requestStrike(b);
+    if(action==='cover'){
+      b.stone=!b.stone;record(b,b.stone?'Поставлен камень':'Укрытие убрано',b.stone?'Камень ослабляет поток тепла в этой точке. Под ним могут спрятаться мелкие животные. Уже накопленное тепло остаётся.':'Поверхность больше не прикрыта. Это не источник огня.',true);
+    }
+    if(action==='shake'){
+      b.shock=1;cue('rustle',b.i);record(b,'Толчок без огня','Червь почти прекращает работу, а животные разбегаются. Так можно отделить действие испуга от нагрева.',true);
+    }
+    if(action==='wet'||action==='dry'){
+      const wet=action==='wet',before=water(c);
+      c.water=wet?max(before,m.p.paper?160:80):min(before,10);
+      b.wet=wet?6:0;b.dry=wet?0:5;
+      if(typeof controlUpdate==='function')controlUpdate(m);
+      cue(wet?'rain':'rustle',b.i);
+      record(b,wet?'Локальный ливень':'Опад подсушен','Вода в топливе: '+num(before,0)+' → '+num(water(c),0)+'% сухой массы. '+(wet?'На испарение воды требуется энергия. Горение теперь менее вероятно.':'Сухой опад легче поджечь, но сам по себе он не загорится.')+' Глубинные слои меняются медленнее.',true);
+    }
+    fireEdge(b);heatStep(b,water(c),0);moveLife(0);sample(true);dirty=true;
+  }
+  function cycle(t){
+    sync();const moving=t-lastMotion<220&&!pausedByTab;
+    if(sound)sound.update(moving,t);
+    if(paint&&(dirty||moving||paint.active(t)))paint.draw(t);
+    if(view&&(dirty||t-lastRead>=175)){view.update();lastRead=t}
+    dirty=false;requestAnimationFrame(cycle);
+  }
+  resetField();
+  if(typeof makeFieldSound==='function')sound=makeFieldSound();
+  if(typeof makeFieldPainter==='function')paint=makeFieldPainter();
+  if(typeof makeFieldView==='function')view=makeFieldView();
+  bindCore();
+  document.addEventListener('visibilitychange',()=>{pausedByTab=document.hidden;if(sound&&pausedByTab)sound.quiet();dirty=true});
+  requestAnimationFrame(cycle);
+  function makeFieldPainter(){
+    el('life')?.remove();el('tooltip')?.remove();
+    const layer=document.createElement('canvas'),tip=document.createElement('div');
+    layer.id='cf4-life';layer.setAttribute('aria-hidden','true');tip.id='cf4-tooltip';tip.hidden=true;
+    layer.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;z-index:2';
+    tip.style.cssText='position:absolute;pointer-events:none;z-index:5;max-width:218px;border:1px solid #497377;background:#071318f5;padding:6px 10px;border-radius:6px;font:11px/1.5 var(--mono);color:#e1fbf0';
+    stage.append(layer,tip);
+    const scale=window.devicePixelRatio>1.25?1.5:1;layer.width=W*scale;layer.height=H*scale;
+    const main=layer.getContext('2d'),pi=Math.PI,tau=pi*2,sin=Math.sin,cos=Math.cos;
+    const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    main.setTransform(scale,0,0,scale,0,0);
+    let g=main,hover=null,pressed=null;
+    const same=(a,b)=>a&&b&&a.k===b.k&&a.no===b.no;
+    const size={arthro:39,whip:31,bristle:14,wing:20,worm:18};
+    function stroke(color,width,x,y,...pts){
+      g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);
+      for(let k=0;k<pts.length;k+=2)g.lineTo(pts[k],pts[k+1]);g.stroke();
+    }
+    function oval(x,y,rx,ry,fill,border=null,w=.8,angle=0){
+      g.beginPath();g.ellipse(x,y,rx,ry,angle,0,tau);
+      if(fill){g.fillStyle=fill;g.fill()}if(border){g.strokeStyle=border;g.lineWidth=w;g.stroke()}
+    }
+    function curve(c,w,x,y,x1,y1,x2,y2,x3,y3){
+      g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x1,y1,x2,y2,x3,y3);g.strokeStyle=c;g.lineWidth=w;g.stroke();
+    }
+    function body(a,zoom=false){
+      const t=still?0:clock,f=still?0:(a.walk||0),p=a.phase||a.no*1.7;
+      const dir=zoom?1:a.dir||1;
+      g.save();g.scale(dir,1);g.lineJoin='round';g.lineCap='round';
+      if(!a.alive)g.globalAlpha*=.36;
+      if(a.k==='arthro'){
+        for(let i=0;i<15;i++){
+          const x=i*4-29,y=1.6*sin(i*.43+f*.23),s=sin(f-i*.67);
+          stroke('#2c201a',2,x,y+2,x-2+s*2,y+8,x-5+s*3,y+10);
+          stroke('#efb572',.83,x,y+3,x+3-s*1.8,y+8,x+1-s*2,y+11);
+        }
+        for(let i=0;i<15;i++){
+          const x=i*4-29,y=1.6*sin(i*.43+f*.23),r=3.8+3.5*sin(.21*i+.18);
+          oval(x,y,5.1,r+1,'#3c271f','#180f10',1);oval(x-.5,y-1.1,4.6,r-.8,i%2?'#8e502f':'#a9633c','#d49b5b',.65);
+          stroke('#34221b',1.1,x-3,y+1,x+2,y+1);oval(x+.3,y-r*.7,2,.85,'#f3be73');
+        }
+        oval(31,0,6.6,5.6,'#6f432a','#e6b477');oval(34,-1,1.25,1.2,'#140d0d','#edcf92',.35);
+        for(const k of [-1,1])curve('#efba7c',.9,34,-2,38,-8,42,k*6-3,45,k*5-2+sin(f*.4));
+      }else if(a.k==='bristle'){
+        for(let k=-1;k<=1;k++)stroke('#c9d9b9',.72,-5,0,-12,k*3,-17,k*5+sin(p+f));
+        for(let k=0;k<3;k++)stroke('#c5d1a4',.9,k*3-3,0,k*3-5,3,k*3-4+sin(f+k*2)*2,5);
+        for(let k=0;k<6;k++)oval(k*2-6,0,2.8,1.5+.42*k,k%2?'#93ac90':'#b6c6a1','#33443d',.6);
+        oval(7,-.5,3,3,'#c3e2bd','#314036');oval(8,-1.3,.8,.8,'#142322');
+        stroke('#d6eaa9',.7,9,-1,15,-6,18,-6);stroke('#d6eaa9',.6,9,0,15,2,18,1);
+      }else if(a.k==='whip'){
+        curve('#c4a7e3',1.05,-11,0,-23,3,-25,-13,-38,-8+sin(f*.31)*3);
+        for(let side of [-1,1]){
+          for(let j=0;j<3;j++){
+            const x=5-j*5,dx=4-j*6,s=sin(f+j*2+side)*2;
+            stroke('#57485b',2.6,x,0,x+dx,side*8,x+dx*1.7+s,side*(12+j));
+            stroke('#b69bca',.8,x,-.5,x+dx,side*8,x+dx*1.7+s,side*(12+j));
+          }
+          stroke('#ceaad2',.8,9,0,19,side*9,33,side*(13+3*sin(f*.4)));
+          stroke('#6a5276',3.4,8,side*2,14,side*7,21,side*6);
+          stroke('#e2bcda',1.3,18,side*6,22,side*8,25,side*4);stroke('#d7aed4',1.35,19,side*5,24,side*3);
+        }
+        oval(-6,0,10,5.5,'#4b3f54','#ceb2da');for(let j=0;j<5;j++)stroke('#9383a2',.8,-12+j*3,-3,-12+j*3,3);
+        oval(6,0,6.6,5.7,'#5a4769','#c0a8d0');oval(8,-1,1,1,'#ffe5c0');
+      }else if(a.k==='wing'){
+        const beat=a.state==='пережидает дождь'?.18:.35+.65*Math.abs(sin(t*13+p));
+        for(let side of [-1,1])for(let j=0;j<2;j++){
+          const x=j*5-1,y=side*(6+6*beat);
+          g.save();g.translate(x,0);g.rotate(side*(.22+j*.48+.56*beat));
+          oval(-9,0,10.5,2.1+beat,'#a0e4e351','#b7f1edc7',.6);stroke('#bee5e894',.5,1,0,-18,0,-11,1.9);g.restore();
+        }
+        stroke('#263e43',3.2,-14,0,9,0);stroke('#85ced0',1.4,-14,-.5,9,-.5);
+        oval(5,0,4,2.8,'#4c8888','#c7f4e4');oval(10,0,2.7,2.4,'#a3ece3','#25464b');oval(11,-.7,.8,.8,'#172b32');
+      }else{
+        const b=sites[a.i],phase=t*(.65+2.2*b.work)+p;
+        const y=j=>2.8*sin(.46*j+phase)+1.9*cos(.24*j+p);
+        g.rotate(-.12+.2*sin(p));
+        for(let k=0;k<3;k++){
+          g.beginPath();for(let j=0;j<=19;j++){const x=j*1.7-16;g[j?'lineTo':'moveTo'](x,y(j)-(k===2?1.45:0))}
+          g.lineWidth=[7,5,.86][k];g.strokeStyle=['#281821',b.body>36?'#fd7961':'#c87c73','#ffd1a0'][k];g.stroke();
+        }
+        for(let j=1;j<19;j++)stroke(j>12&&j<16?'#f6c795':'#8c484c',j>12&&j<16?1.5:.6,j*1.7-16,y(j)-1.6,j*1.7-16,y(j)+2);
+      }
+      g.restore();
+    }
+    function animal(a){
+      if(!a.alive)return;
+      const b=sites[a.i],x=a.hidden?cx(a.i):a.x,y=a.hidden?ground(x)+9:a.y,r=size[a.k];
+      const marked=same(a,watch),over=same(a,hover);if(a.hidden&&!marked)return;
+      g.save();g.translate(x,y);
+      if(!a.hidden){
+        if(a.k!=='worm'&&a.k!=='wing')oval(-1,r*.28,r*.88,3.4,'#05090b77');
+        body(a);
+      }
+      if(marked||over){
+        const color=marked?'#91ffe1':'#fff0b0';
+        oval(0,0,r+6,max(12,r*.54),null,'#0b191ad6',3);
+        oval(0,0,r+6,max(12,r*.54),null,color,1.3);
+        for(let k of [-1,1])stroke(color,1.6,k*(r+4),0,k*(r+10),0);
+      }
+      g.restore();
+    }
+    function terrain(b,selectedSite){
+      const w=W/sites.length,x=cx(b.i),y=ground(x),l=x-w/2,age=clock-b.hit;
+      if(soilOn){
+        for(let j=0;j<9;j++){
+          const v=unit((b.h[j]+b.h[j+1])/95);if(v<.008)continue;
+          g.fillStyle='rgba(255,'+Math.round(181-109*v)+',67,'+(.04+v*.42)+')';g.fillRect(l+.6,392+j*10,w-1.2,10.4);
+        }
+        if(selectedSite){
+          g.fillStyle='#6de9cd0c';g.fillRect(l,350,w,132);
+          stroke('#92f4dd85',1,l+1,362,l+1,481,l+w-1,481,l+w-1,362);
+          for(let j of [1,3,6]){
+            const yy=392+j*10;stroke('#bbefe3bd',1,l+1,yy,l+7,yy);
+          }
+          if(Math.abs(b.z-b.z0)>.24){
+            const z=392+b.z0*10;
+            g.setLineDash([3,4]);stroke('#d6b9fc',1.3,l+4,z,l+w-4,z);g.setLineDash([]);
+            oval(l+w-9,z,3,3,'#d3b6ff');
+          }
+        }
+      }
+      if(selectedSite){
+        const f=min(54,w-2);g.fillStyle='#071719db';g.fillRect(x-f/2,352,f,20);
+        g.fillStyle='#94ffdc';g.textAlign='center';g.font='bold 12px monospace';g.fillText('№ '+pad(b.i+1),x,366);
+        stroke('#84f9d7',1.5,x-5,375,x,379,x+5,375);
+      }
+      if(b.wet>0){
+        const t=still?0:clock;
+        g.save();g.globalAlpha=min(1,b.wet);
+        for(let j=0;j<35;j++){
+          const xx=l+((j*43.52+.35)*.618%1)*w,yy=45+(j*73+t*(185+j%5*19))%(y-45);
+          stroke('#90d9fe94',1,xx+2,yy-11,xx,yy);
+        }
+        oval(x,y+6,w*.45,4.5,'#63c9f12f','#85d8ed69');g.restore();
+      }
+      if(b.stone){
+        oval(x,y+11,24,4,'#050708a5');
+        g.beginPath();g.moveTo(x-21,y+8);g.lineTo(x-13,y-4);g.lineTo(x+3,y-9);g.lineTo(x+17,y-2);g.lineTo(x+23,y+9);g.closePath();
+        g.fillStyle='#4a5a58';g.fill();g.lineWidth=1.2;g.strokeStyle='#8eaaa0';g.stroke();stroke('#abc2a6',1.7,x-17,y+3,x-9,y-4,x+2,y-6,x+11,y-2);stroke('#344544',2,x+3,y-4,x+5,y+7,x+14,y+8);
+      }
+      if(!still&&age>=0&&age<.26){
+        const path=[x+10,45];for(let j=1;j<13;j++)path.push(x+sin(17*j+3*b.i)*(j===12?0:15),45+(y-45)*j/12);
+        stroke('#9ddffe54',5,...path);stroke('#e3faffd1',1.6,...path);
+      }
+      if(b.shock>0&&!still){const r=8+45*(1-b.shock);oval(x,y+12,r,r*.21,null,'#d1ead1bb',1.15)}
+    }
+    function draw(){
+      g=main;g.clearRect(0,0,W,H);g.save();g.lineJoin='round';g.lineCap='round';
+      const b=here();for(const s of sites)terrain(s,s===b);
+      if(fieldOn){for(const s of sites)animal(worms(s));for(const a of fauna)animal(a)}
+      if(soilOn){
+        for(const w of waves){const age=clock-w.t;if(age<0||age>2.8)continue;
+          g.globalAlpha=1-age/2.8;const r=6+age*11;oval(w.x,w.y,r,r,null,w.stress?'#ff9971':'#93ffd2',1.9);
+        }
+      }
+      g.restore();
+    }
+    function hit(e){
+      const box=world.getBoundingClientRect(),x=(e.clientX-box.left)*W/max(1,box.width),y=(e.clientY-box.top)*H/max(1,box.height);
+      const margin=clamp((e.pointerType==='touch'?13:7)*W/max(1,box.width),6,24);
+      let obj=null,best=1;
+      if(fieldOn)for(const a of fauna.concat(sites.map(worms))){
+        if(!a.alive||a.hidden)continue;
+        const r=size[a.k],d=((x-a.x)/(r+margin*.5))**2+((y-a.y)/(r*.24+margin))**2;
+        if(d<best){obj=a;best=d}
+      }
+      return {obj,i:cellAt(x),left:e.clientX-box.left,top:e.clientY-box.top,width:box.width};
+    }
+    function clear(){
+      tip.hidden=true;hover=null;pressed=null;world.style.cursor='';
+      const baseTip=document.getElementById('tooltip');if(baseTip)baseTip.style.visibility='';dirty=true;
+    }
+    world.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch')return;
+      const h=hit(e),a=h.obj;if(!a){if(hover)clear();return}
+      hover=a;dirty=true;world.style.cursor='pointer';tip.hidden=false;
+      const baseTip=document.getElementById('tooltip');if(baseTip)baseTip.style.visibility='hidden';
+      tip.textContent=kind[a.k][0]+' № '+a.no+' · '+a.state;
+      tip.style.left=clamp(h.left+13,3,max(3,h.width-tip.offsetWidth-5))+'px';tip.style.top=max(4,h.top-tip.offsetHeight-10)+'px';
+    },true);
+    world.addEventListener('pointerleave',clear);world.addEventListener('pointercancel',clear);
+    world.addEventListener('pointerdown',e=>{
+      const a=hit(e).obj;pressed=a&&{a,x:e.clientX,y:e.clientY,t:now()};if(a)e.stopImmediatePropagation();
+    },true);
+    world.addEventListener('click',e=>{
+      const h=hit(e),a=pressed&&now()-pressed.t<950&&Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)<14?pressed.a:h.obj;pressed=null;
+      if(a){e.stopImmediatePropagation();choose(a.i,a)}else choose(h.i,worms(sites[h.i]));
+    },true);
+    function portrait(canvas,a){
+      if(!canvas||!a)return;g=canvas.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,100,64);g.save();
+      g.translate(50,32);const r=size[a.k];g.scale(39/r,39/r);body(a,true);g.restore();g=main;
+    }
+    function chart(canvas,b){
+      const c=canvas.getContext('2d'),data=b.trace;if(!data.length)return;
+      const end=clock,start=max(data[0][0],end-72),span=max(12,end-start);
+      let low=36,high=38;
+      for(const row of data)for(let j=1;j<6;j++){low=min(low,row[j]);high=max(high,row[j])}
+      low=Math.floor((low-1)/5)*5;high=Math.ceil((high+1)/5)*5;
+      const X=t=>30+258*(t-start)/span,Y=v=>88-74*(v-low)/(high-low);
+      c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,300,109);c.font='10px monospace';c.fillStyle='#91aeb6';c.textAlign='right';
+      for(const val of [low,(low+high)/2,high]){
+        const y=Y(val);c.fillText(String(Math.round(val))+'°',26,y+3);c.strokeStyle='#1f353e';c.beginPath();c.moveTo(30,y);c.lineTo(288,y);c.stroke();
+      }
+      c.fillText(num(start+span,0)+' с',290,103);c.textAlign='left';c.fillText(num(start,0)+' с',30,103);
+      const colors=['','#ff9063','#efc36f','#72bdf0','#72e8c8','#d1a9ff'];
+      for(const j of [1,2,3,5,4]){
+        c.beginPath();c.setLineDash(j===5?[4,2]:[]);c.strokeStyle=colors[j];c.lineWidth=j===4?2:1.4;
+        let first=true,x,y;for(const row of data){if(row[0]<start)continue;x=X(row[0]);y=Y(row[j]);if(first)c.moveTo(x,y);else c.lineTo(x,y);first=false}
+        c.stroke();if(!first){c.beginPath();c.arc(x,y,1.8,0,tau);c.fillStyle=colors[j];c.fill()}
+      }
+      c.setLineDash([]);
+    }
+    const cfPen={draw,portrait,chart,clear,active:()=>false};
+    cf7Bind(cfPen);
+    return cfPen;
+  }
+  // Передаём пульту существующие объекты. Не запускаем вторую модель и не меняем шаг времени.
+  function cf7Bind(pen){
+    if(!pen&&cf7Panel.bridge)return;
+    const safe=(fn,alt)=>{try{return fn()??alt}catch(_){return alt}};
+    const modelRef=()=>{for(const inspect of [()=>m,()=>S,()=>sim,()=>state,()=>M]){const x=safe(inspect,null);if(x&&Array.isArray(x.cells))return x}return null};
+    const mark=()=>{safe(()=>dirty=true);safe(()=>pen.draw())};
+    const focus=(i,a)=>{const b=sites[i];if(!b)return;choose(i,a||worms(b));mark()};
+    cf7Panel.bridge={pen,focus,
+      data(){
+        const rows=safe(()=>Array.from(sites),[]),base=modelRef(),b=safe(()=>here(),null)||rows[0],animals=safe(()=>Array.from(fauna),[]);
+        for(const s of rows){const w=safe(()=>worms(s),null);if(w)animals.push(w)}
+        const a=safe(()=>watch,null),who=animals.find(o=>o===a||safe(()=>same(o,a),false))||animals.find(o=>o.i===b?.i&&o.k==='worm');
+        return {rows,b,animals,who,base,t:safe(()=>clock,base?.t||0),mobile:safe(()=>travel>0,true),wave:safe(()=>waves[waves.length-1],null),cell:b&&(base?.cells?.[b.i]||b.c),label:o=>safe(()=>kind[o.k][0],o.k)};
+      },
+      act(key,b){if(!b)return false;const model=modelRef(),c=model?.cells?.[b.i]||b.c;
+        if(key==='stone')b.stone=!b.stone;
+        else if(key==='hold'){if(!safe(()=>{travel=travel>0?0:1;return true},false))return false}
+        else if(key==='rain'){
+          if(!c||!Number.isFinite(c.water))return false;
+          c.water=Math.min(175,c.water+55);b.wet=Math.max(7,b.wet||0);if(Number.isFinite(b.q))b.q=Math.min(.985,b.q+.14);
+        }else if(key==='burn'){
+          if(!model||typeof strike!=='function')return false;
+          strike(model,cx(b.i),true);
+        }else return false;
+        mark();return true;
+      }
+    };
+  }
+  cf7Bind(null);
+}
+
+function cf7Audio(status){
+  const texts={intro:'Выберите участок леса. Удар молнии покажет, как связаны огонь, почва и её обитатели.',burn:'Опад загорелся. Сравните, как быстро нагревается почва на разной глубине.',no:'Разряд прошёл, но огонь не закрепился. Толчок и нагрев почвы — разные события.',deep:'Червь уходит глубже. Пунктир показывает, что было бы, останься он на прежнем месте.',out:'Пламя погасло. Но тепло всё ещё может проникать в глубину.',rain:'Дождь увлажняет опад. Чем больше воды нужно испарить, тем труднее распространяется огонь.',stone:'Камень прикрывает почву от жара. Это можно проверить, повторив тот же опыт без камня.',log:'Упавший ствол стал пищей для разрушителей древесины и топливом для следующего пожара.',pulse:'По сети расходится импульс. Так мы показываем одну из гипотез о реакции грибницы.',dry:'Участок подсушен. Теперь проверьте, хватит ли искры для распространения огня.',enzyme:'Появился новый вариант фермента. Важно, даст ли он больше пользы, чем стоит его производство.',hold:'Подвижность червя ограничена. Сравните температуру рядом с ним и на исходной глубине.'};
+  const keys=Object.keys(texts),cuts=[[0,7.8],[8.9,14.1],[15.05,21.63],[22.18,28.28],[28.89,33.14],[33.59,40.02],[40.44,46.01],[46.53,52.42],[52.83,58.18],[58.43,64.35],[64.72,71.18],[71.56,77.4]];
+  let ambience=false,narration=false,vol=.62,ctx,bus,buffer,loop=[],last='intro',firedAt=0,voiceToken=0,until=0,pending=null,owned=false,record={},jingle=0,pop=0;
+  const player=new Audio();player.preload='auto';let endAt=10000;
+  function loadRecord(data){const clean={};for(const k of [...keys,'wav'])if(typeof data[k]==='string'&&/^[A-Za-z0-9+/=]+$/.test(data[k]))clean[k]=data[k];if(!clean.wav&&!clean.intro)throw Error('Нужна запись CARBON или страница с записями');record=clean}
+  try{loadRecord(JSON.parse(document.getElementById('cf7Clips').textContent))}catch(_){}
+  const file=()=>record.wav||record.intro;
+  function stop(){voiceToken++;pending=null;until=0;player.pause();if(owned&&window.speechSynthesis)window.speechSynthesis.cancel();owned=false}
+  function say(k,force=false){if(!texts[k])return;last=k;if(!narration||document.hidden)return;
+    const time=performance.now();if(!force&&time<until){pending={k,t:time};return}
+    stop();const sign=voiceToken;const ix=keys.indexOf(k),pair=cuts[ix];until=time+(pair[1]-pair[0])*1000+350;firedAt=time;status(texts[k]);
+    const synth=()=>{if(sign!==voiceToken||!narration)return;if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){status('Озвучка недоступна. Текст: '+texts[k]);return}
+      const u=new SpeechSynthesisUtterance(texts[k]);u.lang='ru-RU';u.rate=.99;u.volume=vol;const v=window.speechSynthesis.getVoices().find(x=>/^ru/i.test(x.lang));if(v)u.voice=v;owned=true;
+      u.onerror=()=>{if(sign===voiceToken)status('Можно подключить запись в меню «Страница и голос». '+texts[k])};window.speechSynthesis.speak(u)};
+    if(record.wav||record[k]){
+      const src=record.wav?'data:audio/wav;base64,'+record.wav:'data:audio/mpeg;base64,'+record[k];
+      if(player.getAttribute('src')!==src)player.src=src;player.volume=vol;player.currentTime=record.wav?pair[0]:0;endAt=record.wav?pair[1]:10000;
+      player.play().catch(synth);
+    }else synth();
+  }
+  function noise(type,hz,level){const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buffer;src.loop=true;filter.type=type;filter.frequency.value=hz;gain.gain.value=level;src.connect(filter);filter.connect(gain);gain.connect(bus);src.start(0,Math.random()*2);return gain.gain}
+  function startAudio(){if(ctx){ctx.resume().catch(()=>{});return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Браузер не поддерживает Web Audio');ctx=new AC();bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination);buffer=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);const data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;loop=[noise('lowpass',385,0),noise('highpass',1700,0),noise('bandpass',810,0)];ctx.resume().catch(()=>{})}
+  function accent(hz,amp,duration,tonal=false){if(!ctx||!ambience||document.hidden)return;const src=tonal?ctx.createOscillator():ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),t=ctx.currentTime;
+    if(tonal){src.frequency.value=hz;src.frequency.linearRampToValueAtTime(hz*1.13,t+duration*.8)}else src.buffer=buffer;
+    f.type='lowpass';f.frequency.value=hz*1.6;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);src.connect(f);f.connect(g);g.connect(bus);src.start();src.stop(t+duration+.03)}
+  function tick(rain,fire,moving){const now=performance.now();if(!player.paused&&player.currentTime>=endAt)player.pause();
+    if(pending&&now>until){const p=pending;pending=null;if(now-p.t<8500)say(p.k)}
+    if(!ctx||!ambience||document.hidden)return;const t=ctx.currentTime;
+    bus.gain.setTargetAtTime(vol*(now<until?.27:.85)*(moving?1:.14),t,.15);
+    loop[0].setTargetAtTime(.18+.055*Math.sin(t*.4),t,.5);loop[1].setTargetAtTime(rain*.09,t,.35);loop[2].setTargetAtTime(fire*.14,t,.22);
+    if(moving&&fire>0&&now>pop){accent(750+2400*Math.random(),.11*fire,.055);pop=now+90+Math.random()*310}
+    if(moving&&now>jingle&&rain<.6&&fire<.6){accent(2900+Math.random()*660,.011,.16,true);jingle=now+1650+Math.random()*5400}
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();ctx?.suspend().catch(()=>{})}else if(ambience)ctx?.resume().catch(()=>{})});
+  return {tick,say,thunder:()=>accent(122,1.6,2.6),forest(){if(!ambience)startAudio();ambience=!ambience;if(!ambience)bus.gain.setTargetAtTime(0,ctx.currentTime,.03);return ambience},voice(force=false){narration=force||!narration;if(narration)say(last,true);else{stop();status('Голос выключен. Текстовые объяснения остаются.')}
+    return narration},volume(x){vol=x;player.volume=x},record:()=>record,has:()=>!!file(),load:loadRecord,quiet:stop};
+}
+
+function cf7Panel(){
+  const by=id=>document.getElementById(id),stage=by('stage'),scene=document.querySelector('.scene');if(!stage||!scene||by('cf7menu'))return;
+  const el=(tag,id,markup)=>{const x=document.createElement(tag);x.id=id;x.innerHTML=markup;return x};
+  const menu=el('section','cf7menu',`<div class="row"><select id="cf7zone" aria-label="Участок леса"></select><button id="cf7hit" class="cf7strike">⚡ Молния</button><button id="cf7rain">☂ Дождь</button><button id="cf7rock">Укрыть камнем</button><button id="cf7freeze">Остановить червей</button><button id="cf7expert">Все приборы</button></div><div class="row"><button id="cf7forest" aria-pressed="false">Звуки леса · выкл</button><button id="cf7voice" aria-pressed="false">Диктор · выкл</button><button id="cf7speak" aria-label="Повторить пояснение">↻ Повторить</button><label class="hint">Громкость <input type="range" min="0" max="100" value="62" id="cf7vol"></label><button id="cf7save">↓ Сохранить HTML</button></div><p id="cf7cap" role="status"></p><details><summary>Страница и голос</summary><p class="hint">В Chrome откройте сохранённую страницу двойным щелчком. Диктор использует русский голос устройства. Чтобы встроить студийные реплики, выберите запись CARBON в WAV или веб-версию с озвучкой, затем сохраните страницу. Код из выбранного файла не запускается.</p><input id="cf7import" type="file" accept=".wav,.html,audio/wav,text/html" aria-label="Запись или страница CARBON"></details>`);
+  const side=el('section','cf7side',`<div class="head"><h2>Что происходит сейчас</h2><span class="badge" id="cf7time"></span></div><div class="pad"><div aria-live="polite" id="cf7what"></div><div id="cf7why"></div><div id="cf7next"></div><div id="cf7facts"></div><canvas width="600" height="218" id="cf7temp" role="img" aria-label="Температура почвы по времени"></canvas><div class="hint" id="cf7key"><span class="red">1 см</span> · <span class="amber">3 см</span> · <span class="blue">6 см</span> · <span class="mint">у червя</span> · <span class="violet">пунктир — без ухода</span></div><p class="hint">Показания относятся к выбранному участку. Поведение древних животных и сигналы грибницы — модельные гипотезы.</p></div>`);side.className='card';
+  const rail=el('div','cf7rail',`<div class="row"><h2>Обитатели</h2><small>Нажмите карточку, чтобы следить. Ещё раз — следующая особь.</small></div><div id="cf7list"></div><p id="cf7animal" class="hint"></p>`);
+  stage.before(menu);stage.after(rail);const old=document.querySelector('.inspector');if(old)old.before(side);else scene.after(side);
+  document.body.classList.add('cf7simple');const say=s=>by('cf7cap').textContent=s,sound=cf7Audio(say);
+  say(sound.has()?'Запись подключена. Звук включается по нажатию.':'Сначала выберите участок. Звук и голос можно включать отдельно.');
+  const set=(id,v,on,off)=>{const n=by(id);n.textContent=v?on:off;n.setAttribute('aria-pressed',String(v));n.classList.toggle('active',v)};
+  by('cf7forest').onclick=()=>{try{set('cf7forest',sound.forest(),'Звуки леса · вкл','Звуки леса · выкл')}catch(e){say(e.message)}};
+  const speech=r=>set('cf7voice',sound.voice(r),'Диктор · вкл','Диктор · выкл');
+  by('cf7voice').onclick=()=>speech(false);by('cf7speak').onclick=()=>speech(true);by('cf7vol').oninput=e=>sound.volume(+e.target.value/100);
+  by('cf7expert').onclick=()=>{const s=document.body.classList.toggle('cf7simple');by('cf7expert').textContent=s?'Все приборы':'Простой режим';window.dispatchEvent(new Event('resize'))};
+  by('cf7import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>15000000)throw Error('Нужен исходный WAV или страница CARBON до 15 МБ');sound.quiet();
+    if(/\.wav$/i.test(file.name)){const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});sound.load({wav:data.split(',')[1]})}
+    else{const text=await file.text(),m=text.match(/<script[^>]*\bid=['"]cf7Clips['"][^>]*>([^<]+)</i);if(!m)throw Error('В странице нет записей CARBON');sound.load(JSON.parse(m[1]))}
+    say('Запись подключена. Нажмите «Повторить» или сохраните HTML с записью.')}catch(err){say(err.message||'Не удалось прочитать запись')}};
+  by('cf7save').onclick=()=>{let page=carbonCleanPage;const packet=sound.has()?'<scr'+'ipt id="cf7Clips" type="application/json">'+JSON.stringify(sound.record())+'<\/script>':'';
+    page=page.replace(/<script[^>]*\bid=['"]cf7Clips['"][^>]*>[^<]*<\/script>/i,'');if(packet)page=page.replace(/<\/head>/i,()=>packet+'</head>');
+    const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'})),a=el('a','cf7dl','');a.href=url;a.download='index.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say('Сохраняется программа для нового запуска. Текущий ход опыта в файл не входит.')};
+  const text=(id,s)=>{const n=by(id);if(n.textContent!==s)n.textContent=s},fmt=x=>Number.isFinite(x)?x.toFixed(1).replace('.',','):'—';
+  const read=()=>cf7Panel.bridge?.data(),select=(i,a)=>{try{cf7Panel.bridge?.focus(i,a);refresh()}catch(e){say('Выберите животное в разрезе леса.')}};
+  by('cf7zone').onchange=e=>select(+e.target.value);
+  function basic(pattern){return Array.from(document.querySelectorAll('.actions button,.toolbar button,button')).find(n=>!n.closest('#cf7menu,#cf7rail,#cf7side,dialog')&&!n.disabled&&pattern.test(n.textContent.trim()))}
+  function invoke(cmd){try{const d=read(),b=d?.b;const native=cmd==='burn'?basic(/разряд|удар молнии|^⚡\s*молния/i):cmd==='rain'?basic(/вызвать дождь|^дождь$|^☂\s*дождь/i):null;
+    if(native){if(b&&d.rows.length){const canvas=by('world'),r=canvas.getBoundingClientRect();canvas.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+(b.i+.5)*r.width/d.rows.length,clientY:r.top+r.height*.08}))}native.click()}
+    else if(!cf7Panel.bridge?.act(cmd,b)){say('Используйте штатные инструменты под разрезом леса.');return}
+    if(cmd==='stone'){if(b?.stone)sound.say('stone',true);say(b?.stone?'Камень уменьшает приток тепла к поверхности почвы.':'Укрытие снято. Почва нагревается без экрана.')}
+    if(cmd==='hold'){if(!read()?.mobile)sound.say('hold',true);say('Меняется только подвижность червей; температура рассчитывается по-прежнему.')}
+    if(cmd==='rain')sound.say('rain',true);setTimeout(refresh,40);
+  }catch(e){say('Проверьте выбранный участок и параметры опыта.')}}
+  for(const [id,key] of [['cf7hit','burn'],['cf7rain','rain'],['cf7rock','stone'],['cf7freeze','hold']])by(id).onclick=()=>invoke(key);
+  let previous=[],lastT=-1,moved=performance.now(),keyList='',lastDraw=0,cards=[],lastWave=null,owner=null;
+  function occupants(d){const groups=new Map();for(const a of d.animals){if(!groups.has(a.k))groups.set(a.k,[]);groups.get(a.k).push(a)}
+    const keys=Array.from(groups.keys()).join('|');if(keys!==keyList){keyList=keys;by('cf7list').replaceChildren();cards=[];
+      for(const [k] of groups){const btn=el('button','',`<canvas width="200" height="128" aria-hidden="true"></canvas><strong></strong><small></small>`);by('cf7list').append(btn);
+        btn.onclick=()=>{const q=read(),arr=q.animals.filter(x=>x.k===k&&x.alive!==false);if(!arr.length)return;const pos=arr.findIndex(x=>x.i===q.who?.i&&x.no===q.who?.no&&q.who?.k===k);const next=pos<0?(arr.find(x=>x.i===q.b.i)||arr[0]):arr[(pos+1)%arr.length];select(next.i,next)};
+        cards.push({k,btn})}
+    }
+    for(const {k,btn} of cards){const group=groups.get(k),alive=group.filter(x=>x.alive!==false),focus=d.who?.k===k,a=focus?d.who:alive.find(x=>x.i===d.b.i)||alive[0]||group[0];btn.classList.toggle('active',focus);btn.setAttribute('aria-pressed',String(focus));btn.disabled=!alive.length;
+      btn.querySelector('strong').textContent=d.label(a);btn.querySelector('small').textContent=alive.length?'№ '+a.no+' · '+(a.state||'на участке '+(a.i+1)):'Нет живых особей';
+      const can=btn.querySelector('canvas');if(cf7Panel.bridge.pen)cf7Panel.bridge.pen.portrait(can,a);else can.hidden=true;
+    }
+    const a=d.who;text('cf7animal',a?`${d.label(a)} № ${a.no} · участок ${a.i+1} · ${a.state||'наблюдение'}${a.hidden?' · в укрытии':''}`:'Выберите животное.');
+  }
+  function refresh(){const now=performance.now(),d=read(),b=d?.b;rail.hidden=!b||!d.animals.length;by('cf7zone').hidden=!b;by('cf7rock').hidden=by('cf7freeze').hidden=!b;
+    if(!b){text('cf7what','Наблюдение за лесом');text('cf7why',document.querySelector('#log .logline .text')?.textContent||'Выберите участок и откройте инспектор.');by('cf7temp').hidden=by('cf7key').hidden=true;sound.tick(0,0,true);return}
+    const rows=d.rows;if(by('cf7zone').options.length!==rows.length){by('cf7zone').replaceChildren();for(const row of rows)by('cf7zone').add(new Option('Участок '+(row.i+1),String(row.i)))}
+    if(document.activeElement!==by('cf7zone'))by('cf7zone').value=String(b.i);
+    text('cf7rock',b.stone?'Убрать камень':'Укрыть камнем');text('cf7freeze',d.mobile?'Остановить червей':'Вернуть движение');
+    if(d.t<lastT||rows[0]!==owner){previous=[];if(owner)sound.quiet();owner=rows[0];lastWave=null}
+    if(d.t!==lastT)moved=now;lastT=d.t;const moving=now-moved<680;
+    const temp=j=>(b.base||0)+(b.h?.[j]||0),hot=(b.h?.[1]||0)>1.2,deep=b.z>b.z0+.65,hit=d.t-b.hit>=0&&d.t-b.hit<4;
+    let what='На участке спокойно',why='Животные перемешивают опад. Влага и температура влияют на их активность.',next='Выберите «Молния» или «Дождь». Сравните показания на трёх глубинах.';
+    if(b.fire){what='Горит растительный опад';why='Тепло сначала достигает верхнего слоя почвы. На глубине нагрев запаздывает.';next='Сравните 1 и 6 см. Дождь расходует часть энергии огня на испарение воды.'}
+    else if(hot||(b.h?.[3]||0)>1.5){what='Пламени нет, почва ещё тёплая';why='Тепло движется от более горячих слоёв к холодным. На глубине максимум может наступить позже.';next='Следите за жёлтой линией на глубине 3 см.'}
+    else if(hit){what='Разряд без устойчивого пламени';why='Удар и горение — разные события. Даже при высоком O₂ влажное топливо может не загореться.';next='Сравните влажность с пределом горения в инспекторе.'}
+    else if(b.wet>0){what='Идёт дождь';why='Вода увлажняет подстилку. Пока она испаряется, меньше тепла остаётся для распространения огня.';next='Проверьте, даст ли молния тот же эффект на сухом участке.'}
+    if(deep)why+=' Червь сместился глубже. Пунктир показывает температуру там, где он начинал.';
+    if(b.stone)why+=' Камень частично экранирует нагрев.';if(!d.mobile)next='Движение червей остановлено для контрольного опыта.';
+    text('cf7what',what);text('cf7why',why);text('cf7next',next);text('cf7time','№ '+(b.i+1)+' · '+fmt(d.t)+' c');
+    text('cf7facts',`1 см: ${fmt(temp(1))}° · 3 см: ${fmt(temp(3))}° · 6 см: ${fmt(temp(6))}° | Червь: ${fmt(b.z)} см · ${fmt(b.body)} °C | На старом месте: ${fmt(b.still)} °C | Активность: ${Math.round((b.work||0)*100)} %`);
+    const graph=!!(b.trace?.length&&cf7Panel.bridge.pen);by('cf7temp').hidden=by('cf7key').hidden=!graph;if(graph)cf7Panel.bridge.pen.chart(by('cf7temp'),b);
+    let rain=0,fire=0,bolt=false,voice='';
+    for(const s of rows){const old=previous[s.i],down=s.z>s.z0+.65;if(s.fire)fire++;if(s.wet>0)rain++;
+      if(old){if(s.hit!==old.hit&&Number.isFinite(s.hit)&&d.t-s.hit<2){bolt=true;if(s===b)voice=s.fire?'burn':'no'}
+        if(s===b){if(s.fire&&!old.fire)voice='burn';else if(!s.fire&&old.fire)voice='out';else if(!voice&&down&&!old.down)voice='deep';else if(!voice&&s.wet>0&&!old.wet&&now-lastDraw>400)voice='rain'}}
+      previous[s.i]={hit:s.hit,fire:!!s.fire,down,wet:s.wet>0};
+    }
+    if(bolt)sound.thunder();if(voice)sound.say(voice);if(d.wave&&d.wave!==lastWave&&lastWave&&!voice&&d.wave.stress&&now-lastDraw>12000){sound.say('pulse');lastDraw=now}lastWave=d.wave;
+    sound.tick(Math.min(1,rain*.45),Math.min(1,fire*.55),moving);occupants(d);
+  }
+  const log=by('log');if(log)new MutationObserver(list=>{for(const c of list)for(const n of c.addedNodes){const s=n.textContent||'';if(s.length>380)continue;if(/появил[ас]|обнаружен|новый вариант/i.test(s)&&/пероксидаз|фермент/i.test(s))sound.say('enzyme');else if(/ствол.{0,10}(упал|повален)|упал.{0,12}ствол/i.test(s))sound.say('log');else if(/подсушен/i.test(s))sound.say('dry')}}).observe(log,{childList:true});
+  const cycle=()=>{if(!document.hidden)refresh()};setInterval(cycle,180);cycle();
+}
+
+const carbonCleanPage='<!DOCTYPE html>\n'+document.documentElement.outerHTML; // Снимок до инициализации: экспорт не дублирует элементы, созданные скриптом.
+buildPanels();
+makeKnobs();
+art=makeArt();
+start(defaults);
+render();
+drawScope();
+requestAnimationFrame(frame);
+try{carbonFieldStation(carbonCleanPage)}catch(err){
+  console.error('CARBON · полевая станция',err);
+  const note=document.createElement('p');note.className='pad amber';note.textContent='Полевая станция: '+err.message;
+  (document.querySelector('.scene')||document.body).prepend(note);
+}
+setTimeout(cf7Panel,0);
+});
+</script>
+
+</body></html>
